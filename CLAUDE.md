@@ -3,7 +3,7 @@
 The full specification is [docs/V3_SPEC.md](docs/V3_SPEC.md). Reread it and this file at the start of
 every phase and after any context reset. If it conflicts with the code or data, stop and report it.
 
-**Current phase: 1 (safety fixes in the current app, section 15). Stop after the phase report.**
+**Current phase: 2 (split, models, policy, freeze, holdout; sections 6, 7 and 14.1). Stop after the phase report.**
 Working branch: `feat/v3`, local only.
 
 ## Governing rules (section 4)
