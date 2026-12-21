@@ -4,6 +4,8 @@ import numpy as np
 from torch.utils.data import DataLoader, TensorDataset
 from pathlib import Path
 
+from input_checks import is_known_regime
+
 
 class LSTMAutoencoder(nn.Module):
     def __init__(self, input_size, hidden_size, num_layers, dropout):
@@ -69,6 +71,8 @@ class AnomalyAgent:
         return np.array(errors)
 
     def get_status(self, error, threshold):
+        if threshold is None or not np.isfinite(error):
+            return "UNKNOWN"
         if error < threshold:
             return "NORMAL"
         elif error < threshold * 1.5:
@@ -85,14 +89,15 @@ class AnomalyAgent:
             # regime string unique across sub-datasets (e.g. "FD004_r3") to
             # avoid collapsing four different regimes into "condition 0" —
             # so this must accept whatever type `conditions` carries.
+            # A regime with no threshold gives status UNKNOWN, never a guess.
             condition = conditions[i]
-            threshold = self.thresholds.get(condition, list(self.thresholds.values())[0])
+            threshold = self.thresholds[condition] if is_known_regime(condition, self.thresholds) else None
             status    = self.get_status(errors[i], threshold)
 
             results.append({
                 "engine_index"         : i,
                 "reconstruction_error" : float(errors[i]),
-                "threshold"            : float(threshold),
+                "threshold"            : None if threshold is None else float(threshold),
                 "status"               : status
             })
 
