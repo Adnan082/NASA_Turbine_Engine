@@ -1,0 +1,1424 @@
+{
+ "freeze": {
+  "date": "2026-12-21",
+  "reason": "v3.0 models, thresholds and policy are final",
+  "commit": "b1dba671fefaa124b80874fea03e7807eaa03804",
+  "bundle_id": "fleet-v3.1.0",
+  "bundle_sha256": "78bcf783c5bd798dd64fcc686463a7ff2efa508cec1216fdb4f43e560aafee61",
+  "policy_version": "2.0.0",
+  "code_sha256": "e4db79ef25b385f1b5feed47fda2b052ad907ff26bad0bbb35468fbc2e87d1f0",
+  "plan": "Open the holdout and the 707 test engines once with training/evaluate_holdout.py. If the shipped policy misses more engines than the RUL-only rule on the holdout, the RUL-only rule ships instead."
+ },
+ "split": "holdout",
+ "bundle_id": "fleet-v3.1.0",
+ "policy": {
+  "kind": "rul_only",
+  "urgent_rul": 20,
+  "rul_persistence": [
+   1,
+   1
+  ],
+  "anomaly_persistence": [
+   1,
+   1
+  ],
+  "hold_margin": 0
+ },
+ "same_predictions_different_rules": {
+  "v3_shipped_policy": {
+   "engines": 81,
+   "missed_warnings": 0,
+   "missed_rate": 0.0,
+   "missed_rate_upper_95": 0.0363,
+   "early_interventions": 0,
+   "useful_life_wasted_mean": 21.7,
+   "useful_life_wasted_median": 21.0,
+   "lead_min": 14.0,
+   "priority_changes_per_1000_cycles": 4.76,
+   "alerts_per_1000_cycles": 4.36,
+   "cost_per_engine": 12.72,
+   "by_fleet": {
+    "FD001": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.6,
+     "useful_life_wasted_median": 19.0,
+     "lead_min": 15.0,
+     "priority_changes_per_1000_cycles": 5.08,
+     "alerts_per_1000_cycles": 5.08
+    },
+    "FD002": {
+     "engines": 26,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1088,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 22.96,
+     "useful_life_wasted_median": 22.0,
+     "lead_min": 16.0,
+     "priority_changes_per_1000_cycles": 5.23,
+     "alerts_per_1000_cycles": 4.74
+    },
+    "FD003": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 21.07,
+     "useful_life_wasted_median": 20.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 3.78,
+     "alerts_per_1000_cycles": 3.55
+    },
+    "FD004": {
+     "engines": 25,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1129,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 22.04,
+     "useful_life_wasted_median": 21.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 4.84,
+     "alerts_per_1000_cycles": 4.25
+    }
+   },
+   "by_engine_life": {
+    "up to 200": {
+     "engines": 27,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.105,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.44,
+     "useful_life_wasted_median": 19.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 6.13,
+     "alerts_per_1000_cycles": 5.92
+    },
+    "201-250": {
+     "engines": 22,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1273,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 21.95,
+     "useful_life_wasted_median": 21.5,
+     "lead_min": 16.0,
+     "priority_changes_per_1000_cycles": 4.89,
+     "alerts_per_1000_cycles": 4.69
+    },
+    "over 250": {
+     "engines": 32,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.0894,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 23.44,
+     "useful_life_wasted_median": 22.0,
+     "lead_min": 15.0,
+     "priority_changes_per_1000_cycles": 4.09,
+     "alerts_per_1000_cycles": 3.54
+    }
+   }
+  },
+  "rul_only": {
+   "engines": 81,
+   "missed_warnings": 0,
+   "missed_rate": 0.0,
+   "missed_rate_upper_95": 0.0363,
+   "early_interventions": 0,
+   "useful_life_wasted_mean": 21.7,
+   "useful_life_wasted_median": 21.0,
+   "lead_min": 14.0,
+   "priority_changes_per_1000_cycles": 4.76,
+   "alerts_per_1000_cycles": 4.36,
+   "cost_per_engine": 12.72,
+   "by_fleet": {
+    "FD001": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.6,
+     "useful_life_wasted_median": 19.0,
+     "lead_min": 15.0,
+     "priority_changes_per_1000_cycles": 5.08,
+     "alerts_per_1000_cycles": 5.08
+    },
+    "FD002": {
+     "engines": 26,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1088,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 22.96,
+     "useful_life_wasted_median": 22.0,
+     "lead_min": 16.0,
+     "priority_changes_per_1000_cycles": 5.23,
+     "alerts_per_1000_cycles": 4.74
+    },
+    "FD003": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 21.07,
+     "useful_life_wasted_median": 20.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 3.78,
+     "alerts_per_1000_cycles": 3.55
+    },
+    "FD004": {
+     "engines": 25,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1129,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 22.04,
+     "useful_life_wasted_median": 21.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 4.84,
+     "alerts_per_1000_cycles": 4.25
+    }
+   },
+   "by_engine_life": {
+    "up to 200": {
+     "engines": 27,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.105,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.44,
+     "useful_life_wasted_median": 19.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 6.13,
+     "alerts_per_1000_cycles": 5.92
+    },
+    "201-250": {
+     "engines": 22,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1273,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 21.95,
+     "useful_life_wasted_median": 21.5,
+     "lead_min": 16.0,
+     "priority_changes_per_1000_cycles": 4.89,
+     "alerts_per_1000_cycles": 4.69
+    },
+    "over 250": {
+     "engines": 32,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.0894,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 23.44,
+     "useful_life_wasted_median": 22.0,
+     "lead_min": 15.0,
+     "priority_changes_per_1000_cycles": 4.09,
+     "alerts_per_1000_cycles": 3.54
+    }
+   }
+  },
+  "rul_only_with_v3_persistence": {
+   "engines": 81,
+   "missed_warnings": 0,
+   "missed_rate": 0.0,
+   "missed_rate_upper_95": 0.0363,
+   "early_interventions": 0,
+   "useful_life_wasted_mean": 21.7,
+   "useful_life_wasted_median": 21.0,
+   "lead_min": 14.0,
+   "priority_changes_per_1000_cycles": 4.76,
+   "alerts_per_1000_cycles": 4.36,
+   "cost_per_engine": 12.72,
+   "by_fleet": {
+    "FD001": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.6,
+     "useful_life_wasted_median": 19.0,
+     "lead_min": 15.0,
+     "priority_changes_per_1000_cycles": 5.08,
+     "alerts_per_1000_cycles": 5.08
+    },
+    "FD002": {
+     "engines": 26,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1088,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 22.96,
+     "useful_life_wasted_median": 22.0,
+     "lead_min": 16.0,
+     "priority_changes_per_1000_cycles": 5.23,
+     "alerts_per_1000_cycles": 4.74
+    },
+    "FD003": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 21.07,
+     "useful_life_wasted_median": 20.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 3.78,
+     "alerts_per_1000_cycles": 3.55
+    },
+    "FD004": {
+     "engines": 25,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1129,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 22.04,
+     "useful_life_wasted_median": 21.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 4.84,
+     "alerts_per_1000_cycles": 4.25
+    }
+   },
+   "by_engine_life": {
+    "up to 200": {
+     "engines": 27,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.105,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.44,
+     "useful_life_wasted_median": 19.0,
+     "lead_min": 14.0,
+     "priority_changes_per_1000_cycles": 6.13,
+     "alerts_per_1000_cycles": 5.92
+    },
+    "201-250": {
+     "engines": 22,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1273,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 21.95,
+     "useful_life_wasted_median": 21.5,
+     "lead_min": 16.0,
+     "priority_changes_per_1000_cycles": 4.89,
+     "alerts_per_1000_cycles": 4.69
+    },
+    "over 250": {
+     "engines": 32,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.0894,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 23.44,
+     "useful_life_wasted_median": 22.0,
+     "lead_min": 15.0,
+     "priority_changes_per_1000_cycles": 4.09,
+     "alerts_per_1000_cycles": 3.54
+    }
+   }
+  },
+  "v1_rules": {
+   "engines": 81,
+   "missed_warnings": 10,
+   "missed_rate": 0.1235,
+   "missed_rate_upper_95": 0.2004,
+   "early_interventions": 0,
+   "useful_life_wasted_mean": 19.19,
+   "useful_life_wasted_median": 19.5,
+   "lead_min": 5.0,
+   "priority_changes_per_1000_cycles": 59.59,
+   "alerts_per_1000_cycles": 5.39,
+   "cost_per_engine": 23.69,
+   "by_fleet": {
+    "FD001": {
+     "engines": 15,
+     "missed_warnings": 5,
+     "missed_rate": 0.3333,
+     "missed_rate_upper_95": 0.5774,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 14.73,
+     "useful_life_wasted_median": 16.0,
+     "lead_min": 6.0,
+     "priority_changes_per_1000_cycles": 41.3,
+     "alerts_per_1000_cycles": 5.75
+    },
+    "FD002": {
+     "engines": 26,
+     "missed_warnings": 3,
+     "missed_rate": 0.1154,
+     "missed_rate_upper_95": 0.2719,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.48,
+     "useful_life_wasted_median": 20.0,
+     "lead_min": 5.0,
+     "priority_changes_per_1000_cycles": 53.65,
+     "alerts_per_1000_cycles": 5.89
+    },
+    "FD003": {
+     "engines": 15,
+     "missed_warnings": 1,
+     "missed_rate": 0.0667,
+     "missed_rate_upper_95": 0.2794,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.73,
+     "useful_life_wasted_median": 20.0,
+     "lead_min": 7.0,
+     "priority_changes_per_1000_cycles": 36.44,
+     "alerts_per_1000_cycles": 3.55
+    },
+    "FD004": {
+     "engines": 25,
+     "missed_warnings": 1,
+     "missed_rate": 0.04,
+     "missed_rate_upper_95": 0.1761,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 21.24,
+     "useful_life_wasted_median": 21.0,
+     "lead_min": 8.0,
+     "priority_changes_per_1000_cycles": 88.11,
+     "alerts_per_1000_cycles": 6.01
+    }
+   },
+   "by_engine_life": {
+    "up to 200": {
+     "engines": 27,
+     "missed_warnings": 7,
+     "missed_rate": 0.2593,
+     "missed_rate_upper_95": 0.4323,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 15.04,
+     "useful_life_wasted_median": 15.5,
+     "lead_min": 5.0,
+     "priority_changes_per_1000_cycles": 69.3,
+     "alerts_per_1000_cycles": 7.61
+    },
+    "201-250": {
+     "engines": 22,
+     "missed_warnings": 3,
+     "missed_rate": 0.1364,
+     "missed_rate_upper_95": 0.3159,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 19.05,
+     "useful_life_wasted_median": 21.0,
+     "lead_min": 5.0,
+     "priority_changes_per_1000_cycles": 63.96,
+     "alerts_per_1000_cycles": 6.11
+    },
+    "over 250": {
+     "engines": 32,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.0894,
+     "early_interventions": 0,
+     "useful_life_wasted_mean": 22.66,
+     "useful_life_wasted_median": 22.0,
+     "lead_min": 15.0,
+     "priority_changes_per_1000_cycles": 53.31,
+     "alerts_per_1000_cycles": 4.09
+    }
+   }
+  },
+  "fixed_interval": {
+   "engines": 81,
+   "missed_warnings": 0,
+   "missed_rate": 0.0,
+   "missed_rate_upper_95": 0.0363,
+   "early_interventions": 69,
+   "useful_life_wasted_mean": 130.26,
+   "useful_life_wasted_median": 113.0,
+   "lead_min": 17.0,
+   "priority_changes_per_1000_cycles": 3.97,
+   "alerts_per_1000_cycles": 3.97,
+   "cost_per_engine": 23.53,
+   "by_fleet": {
+    "FD001": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 9,
+     "useful_life_wasted_mean": 78.93,
+     "useful_life_wasted_median": 74.0,
+     "lead_min": 17.0,
+     "priority_changes_per_1000_cycles": 5.08,
+     "alerts_per_1000_cycles": 5.08
+    },
+    "FD002": {
+     "engines": 26,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1088,
+     "early_interventions": 25,
+     "useful_life_wasted_mean": 116.15,
+     "useful_life_wasted_median": 105.0,
+     "lead_min": 29.0,
+     "priority_changes_per_1000_cycles": 4.25,
+     "alerts_per_1000_cycles": 4.25
+    },
+    "FD003": {
+     "engines": 15,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.181,
+     "early_interventions": 12,
+     "useful_life_wasted_mean": 165.07,
+     "useful_life_wasted_median": 160.0,
+     "lead_min": 21.0,
+     "priority_changes_per_1000_cycles": 3.33,
+     "alerts_per_1000_cycles": 3.33
+    },
+    "FD004": {
+     "engines": 25,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1129,
+     "early_interventions": 23,
+     "useful_life_wasted_mean": 154.84,
+     "useful_life_wasted_median": 129.0,
+     "lead_min": 43.0,
+     "priority_changes_per_1000_cycles": 3.67,
+     "alerts_per_1000_cycles": 3.67
+    }
+   },
+   "by_engine_life": {
+    "up to 200": {
+     "engines": 27,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.105,
+     "early_interventions": 15,
+     "useful_life_wasted_mean": 53.89,
+     "useful_life_wasted_median": 55.0,
+     "lead_min": 17.0,
+     "priority_changes_per_1000_cycles": 5.7,
+     "alerts_per_1000_cycles": 5.7
+    },
+    "201-250": {
+     "engines": 22,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.1273,
+     "early_interventions": 22,
+     "useful_life_wasted_mean": 103.91,
+     "useful_life_wasted_median": 104.0,
+     "lead_min": 82.0,
+     "priority_changes_per_1000_cycles": 4.48,
+     "alerts_per_1000_cycles": 4.48
+    },
+    "over 250": {
+     "engines": 32,
+     "missed_warnings": 0,
+     "missed_rate": 0.0,
+     "missed_rate_upper_95": 0.0894,
+     "early_interventions": 32,
+     "useful_life_wasted_mean": 212.81,
+     "useful_life_wasted_median": 184.0,
+     "lead_min": 137.0,
+     "priority_changes_per_1000_cycles": 2.98,
+     "alerts_per_1000_cycles": 2.98
+    }
+   }
+  }
+ },
+ "beats_rul_only": false,
+ "beats_rul_only_with_persistence": false,
+ "whole_systems": {
+  "v3": {
+   "accuracy": {
+    "overall": {
+     "n": 20390,
+     "rmse": 11.317,
+     "mae": 7.278,
+     "bias": -2.496
+    },
+    "by_fleet": {
+     "FD001": {
+      "n": 2954,
+      "rmse": 10.334,
+      "mae": 7.03,
+      "bias": 0.031
+     },
+     "FD002": {
+      "n": 6114,
+      "rmse": 13.231,
+      "mae": 8.73,
+      "bias": -5.115
+     },
+     "FD003": {
+      "n": 4501,
+      "rmse": 10.116,
+      "mae": 6.101,
+      "bias": -0.751
+     },
+     "FD004": {
+      "n": 6821,
+      "rmse": 10.592,
+      "mae": 6.859,
+      "bias": -2.394
+     }
+    },
+    "by_rul_band": {
+     "100-125": {
+      "n": 12209,
+      "rmse": 10.725,
+      "mae": 6.334,
+      "bias": -5.477
+     },
+     "60-100": {
+      "n": 3240,
+      "rmse": 16.626,
+      "mae": 13.49,
+      "bias": 2.956
+     },
+     "30-60": {
+      "n": 2430,
+      "rmse": 10.413,
+      "mae": 7.787,
+      "bias": 2.259
+     },
+     "0-30": {
+      "n": 2511,
+      "rmse": 4.374,
+      "mae": 3.357,
+      "bias": 0.359
+     }
+    }
+   },
+   "backtest": {
+    "engines": 81,
+    "missed_warnings": 0,
+    "missed_rate": 0.0,
+    "missed_rate_upper_95": 0.0363,
+    "early_interventions": 0,
+    "useful_life_wasted_mean": 21.7,
+    "useful_life_wasted_median": 21.0,
+    "lead_min": 14.0,
+    "priority_changes_per_1000_cycles": 4.76,
+    "alerts_per_1000_cycles": 4.36,
+    "cost_per_engine": 12.72,
+    "by_fleet": {
+     "FD001": {
+      "engines": 15,
+      "missed_warnings": 0,
+      "missed_rate": 0.0,
+      "missed_rate_upper_95": 0.181,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 19.6,
+      "useful_life_wasted_median": 19.0,
+      "lead_min": 15.0,
+      "priority_changes_per_1000_cycles": 5.08,
+      "alerts_per_1000_cycles": 5.08
+     },
+     "FD002": {
+      "engines": 26,
+      "missed_warnings": 0,
+      "missed_rate": 0.0,
+      "missed_rate_upper_95": 0.1088,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 22.96,
+      "useful_life_wasted_median": 22.0,
+      "lead_min": 16.0,
+      "priority_changes_per_1000_cycles": 5.23,
+      "alerts_per_1000_cycles": 4.74
+     },
+     "FD003": {
+      "engines": 15,
+      "missed_warnings": 0,
+      "missed_rate": 0.0,
+      "missed_rate_upper_95": 0.181,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 21.07,
+      "useful_life_wasted_median": 20.0,
+      "lead_min": 14.0,
+      "priority_changes_per_1000_cycles": 3.78,
+      "alerts_per_1000_cycles": 3.55
+     },
+     "FD004": {
+      "engines": 25,
+      "missed_warnings": 0,
+      "missed_rate": 0.0,
+      "missed_rate_upper_95": 0.1129,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 22.04,
+      "useful_life_wasted_median": 21.0,
+      "lead_min": 14.0,
+      "priority_changes_per_1000_cycles": 4.84,
+      "alerts_per_1000_cycles": 4.25
+     }
+    },
+    "by_engine_life": {
+     "up to 200": {
+      "engines": 27,
+      "missed_warnings": 0,
+      "missed_rate": 0.0,
+      "missed_rate_upper_95": 0.105,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 19.44,
+      "useful_life_wasted_median": 19.0,
+      "lead_min": 14.0,
+      "priority_changes_per_1000_cycles": 6.13,
+      "alerts_per_1000_cycles": 5.92
+     },
+     "201-250": {
+      "engines": 22,
+      "missed_warnings": 0,
+      "missed_rate": 0.0,
+      "missed_rate_upper_95": 0.1273,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 21.95,
+      "useful_life_wasted_median": 21.5,
+      "lead_min": 16.0,
+      "priority_changes_per_1000_cycles": 4.89,
+      "alerts_per_1000_cycles": 4.69
+     },
+     "over 250": {
+      "engines": 32,
+      "missed_warnings": 0,
+      "missed_rate": 0.0,
+      "missed_rate_upper_95": 0.0894,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 23.44,
+      "useful_life_wasted_median": 22.0,
+      "lead_min": 15.0,
+      "priority_changes_per_1000_cycles": 4.09,
+      "alerts_per_1000_cycles": 3.54
+     }
+    }
+   }
+  },
+  "v1_recipe_retrained": {
+   "accuracy": {
+    "overall": {
+     "n": 20390,
+     "rmse": 18.149,
+     "mae": 11.597,
+     "bias": -5.378
+    },
+    "by_fleet": {
+     "FD001": {
+      "n": 2954,
+      "rmse": 14.676,
+      "mae": 9.753,
+      "bias": -2.978
+     },
+     "FD002": {
+      "n": 6114,
+      "rmse": 19.911,
+      "mae": 13.228,
+      "bias": -7.33
+     },
+     "FD003": {
+      "n": 4501,
+      "rmse": 15.687,
+      "mae": 9.379,
+      "bias": -3.212
+     },
+     "FD004": {
+      "n": 6821,
+      "rmse": 19.331,
+      "mae": 12.398,
+      "bias": -6.096
+     }
+    },
+    "by_rul_band": {
+     "100-125": {
+      "n": 12209,
+      "rmse": 18.33,
+      "mae": 10.731,
+      "bias": -9.583
+     },
+     "60-100": {
+      "n": 3240,
+      "rmse": 22.942,
+      "mae": 19.124,
+      "bias": 1.256
+     },
+     "30-60": {
+      "n": 2430,
+      "rmse": 18.061,
+      "mae": 13.088,
+      "bias": 1.428
+     },
+     "0-30": {
+      "n": 2511,
+      "rmse": 6.808,
+      "mae": 4.656,
+      "bias": -0.072
+     }
+    }
+   },
+   "backtest": {
+    "engines": 81,
+    "missed_warnings": 49,
+    "missed_rate": 0.6049,
+    "missed_rate_upper_95": 0.6963,
+    "early_interventions": 0,
+    "useful_life_wasted_mean": 13.13,
+    "useful_life_wasted_median": 11.5,
+    "lead_min": 1.0,
+    "priority_changes_per_1000_cycles": 166.75,
+    "alerts_per_1000_cycles": 6.18,
+    "cost_per_engine": 66.1,
+    "by_fleet": {
+     "FD001": {
+      "engines": 15,
+      "missed_warnings": 15,
+      "missed_rate": 1.0,
+      "missed_rate_upper_95": 1.0,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": null,
+      "useful_life_wasted_median": null,
+      "lead_min": null,
+      "priority_changes_per_1000_cycles": 48.07,
+      "alerts_per_1000_cycles": 0.0
+     },
+     "FD002": {
+      "engines": 26,
+      "missed_warnings": 10,
+      "missed_rate": 0.3846,
+      "missed_rate_upper_95": 0.5643,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 14.85,
+      "useful_life_wasted_median": 11.0,
+      "lead_min": 1.0,
+      "priority_changes_per_1000_cycles": 331.86,
+      "alerts_per_1000_cycles": 9.81
+     },
+     "FD003": {
+      "engines": 15,
+      "missed_warnings": 11,
+      "missed_rate": 0.7333,
+      "missed_rate_upper_95": 0.9033,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 9.92,
+      "useful_life_wasted_median": 8.0,
+      "lead_min": 1.0,
+      "priority_changes_per_1000_cycles": 163.52,
+      "alerts_per_1000_cycles": 5.33
+     },
+     "FD004": {
+      "engines": 25,
+      "missed_warnings": 13,
+      "missed_rate": 0.52,
+      "missed_rate_upper_95": 0.6949,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 12.75,
+      "useful_life_wasted_median": 13.5,
+      "lead_min": 3.0,
+      "priority_changes_per_1000_cycles": 72.28,
+      "alerts_per_1000_cycles": 6.16
+     }
+    },
+    "by_engine_life": {
+     "up to 200": {
+      "engines": 27,
+      "missed_warnings": 20,
+      "missed_rate": 0.7407,
+      "missed_rate_upper_95": 0.8715,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 8.94,
+      "useful_life_wasted_median": 7.5,
+      "lead_min": 3.0,
+      "priority_changes_per_1000_cycles": 149.38,
+      "alerts_per_1000_cycles": 6.76
+     },
+     "201-250": {
+      "engines": 22,
+      "missed_warnings": 12,
+      "missed_rate": 0.5455,
+      "missed_rate_upper_95": 0.7287,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 12.71,
+      "useful_life_wasted_median": 13.0,
+      "lead_min": 1.0,
+      "priority_changes_per_1000_cycles": 163.58,
+      "alerts_per_1000_cycles": 6.52
+     },
+     "over 250": {
+      "engines": 32,
+      "missed_warnings": 17,
+      "missed_rate": 0.5312,
+      "missed_rate_upper_95": 0.6846,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 16.17,
+      "useful_life_wasted_median": 15.0,
+      "lead_min": 1.0,
+      "priority_changes_per_1000_cycles": 175.85,
+      "alerts_per_1000_cycles": 5.77
+     }
+    }
+   }
+  },
+  "v2_original_weights": {
+   "accuracy": {
+    "overall": {
+     "n": 20390,
+     "rmse": 12.182,
+     "mae": 7.664,
+     "bias": -2.102
+    },
+    "by_fleet": {
+     "FD001": {
+      "n": 2954,
+      "rmse": 10.447,
+      "mae": 7.157,
+      "bias": 1.264
+     },
+     "FD002": {
+      "n": 6114,
+      "rmse": 13.938,
+      "mae": 8.707,
+      "bias": -3.547
+     },
+     "FD003": {
+      "n": 4501,
+      "rmse": 10.236,
+      "mae": 6.061,
+      "bias": -1.113
+     },
+     "FD004": {
+      "n": 6821,
+      "rmse": 12.374,
+      "mae": 8.007,
+      "bias": -2.918
+     }
+    },
+    "by_rul_band": {
+     "100-125": {
+      "n": 12209,
+      "rmse": 11.5,
+      "mae": 6.448,
+      "bias": -5.374
+     },
+     "60-100": {
+      "n": 3240,
+      "rmse": 18.068,
+      "mae": 14.803,
+      "bias": 3.46
+     },
+     "30-60": {
+      "n": 2430,
+      "rmse": 11.007,
+      "mae": 8.252,
+      "bias": 2.94
+     },
+     "0-30": {
+      "n": 2511,
+      "rmse": 4.859,
+      "mae": 3.796,
+      "bias": 1.75
+     }
+    }
+   },
+   "backtest": {
+    "engines": 81,
+    "missed_warnings": 49,
+    "missed_rate": 0.6049,
+    "missed_rate_upper_95": 0.6963,
+    "early_interventions": 0,
+    "useful_life_wasted_mean": 11.05,
+    "useful_life_wasted_median": 11.0,
+    "lead_min": 0.0,
+    "priority_changes_per_1000_cycles": 28.2,
+    "alerts_per_1000_cycles": 4.27,
+    "cost_per_engine": 65.84,
+    "by_fleet": {
+     "FD001": {
+      "engines": 15,
+      "missed_warnings": 15,
+      "missed_rate": 1.0,
+      "missed_rate_upper_95": 1.0,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": null,
+      "useful_life_wasted_median": null,
+      "lead_min": null,
+      "priority_changes_per_1000_cycles": 1.35,
+      "alerts_per_1000_cycles": 0.0
+     },
+     "FD002": {
+      "engines": 26,
+      "missed_warnings": 15,
+      "missed_rate": 0.5769,
+      "missed_rate_upper_95": 0.7416,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 9.46,
+      "useful_life_wasted_median": 9.0,
+      "lead_min": 2.0,
+      "priority_changes_per_1000_cycles": 44.65,
+      "alerts_per_1000_cycles": 5.89
+     },
+     "FD003": {
+      "engines": 15,
+      "missed_warnings": 6,
+      "missed_rate": 0.4,
+      "missed_rate_upper_95": 0.6404,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 13.14,
+      "useful_life_wasted_median": 14.0,
+      "lead_min": 0.0,
+      "priority_changes_per_1000_cycles": 14.66,
+      "alerts_per_1000_cycles": 3.33
+     },
+     "FD004": {
+      "engines": 25,
+      "missed_warnings": 13,
+      "missed_rate": 0.52,
+      "missed_rate_upper_95": 0.6949,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 11.4,
+      "useful_life_wasted_median": 9.0,
+      "lead_min": 1.0,
+      "priority_changes_per_1000_cycles": 34.01,
+      "alerts_per_1000_cycles": 5.28
+     }
+    },
+    "by_engine_life": {
+     "up to 200": {
+      "engines": 27,
+      "missed_warnings": 22,
+      "missed_rate": 0.8148,
+      "missed_rate_upper_95": 0.9241,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 7.19,
+      "useful_life_wasted_median": 6.5,
+      "lead_min": 0.0,
+      "priority_changes_per_1000_cycles": 24.72,
+      "alerts_per_1000_cycles": 4.44
+     },
+     "201-250": {
+      "engines": 22,
+      "missed_warnings": 16,
+      "missed_rate": 0.7273,
+      "missed_rate_upper_95": 0.874,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 8.94,
+      "useful_life_wasted_median": 9.0,
+      "lead_min": 0.0,
+      "priority_changes_per_1000_cycles": 30.76,
+      "alerts_per_1000_cycles": 4.48
+     },
+     "over 250": {
+      "engines": 32,
+      "missed_warnings": 11,
+      "missed_rate": 0.3438,
+      "missed_rate_upper_95": 0.5042,
+      "early_interventions": 0,
+      "useful_life_wasted_mean": 14.3,
+      "useful_life_wasted_median": 13.0,
+      "lead_min": 2.0,
+      "priority_changes_per_1000_cycles": 28.56,
+      "alerts_per_1000_cycles": 4.09
+     }
+    }
+   },
+   "note": "v2 had no rules of its own, so v1's are used. Its scaling and thresholds used these engines, so its interval coverage is not reported."
+  }
+ },
+ "v3_intervals": {
+  "overall": {
+   "coverage": 0.915,
+   "mean_width": 25.64,
+   "winkler": 41.93,
+   "engines": 81
+  },
+  "by_fleet": {
+   "FD001": {
+    "coverage": 0.9274,
+    "mean_width": 27.81,
+    "winkler": 38.66,
+    "engines": 15
+   },
+   "FD002": {
+    "coverage": 0.9075,
+    "mean_width": 27.64,
+    "winkler": 49.25,
+    "engines": 26
+   },
+   "FD003": {
+    "coverage": 0.9155,
+    "mean_width": 22.57,
+    "winkler": 39.69,
+    "engines": 15
+   },
+   "FD004": {
+    "coverage": 0.915,
+    "mean_width": 24.1,
+    "winkler": 37.63,
+    "engines": 25
+   }
+  },
+  "by_rul_band": {
+   "0-30": {
+    "coverage": 0.9661,
+    "mean_width": 18.22,
+    "winkler": 19.7,
+    "engines": 81
+   },
+   "30-60": {
+    "coverage": 0.9107,
+    "mean_width": 31.93,
+    "winkler": 39.43,
+    "engines": 81
+   },
+   "60-100": {
+    "coverage": 0.7821,
+    "mean_width": 44.77,
+    "winkler": 89.2,
+    "engines": 81
+   },
+   "100-125": {
+    "coverage": 0.9415,
+    "mean_width": 19.83,
+    "winkler": 34.14,
+    "engines": 81
+   }
+  }
+ },
+ "review_rate": 0.0755,
+ "fixed_interval_service_cycles": {
+  "FD001": 118,
+  "FD002": 119,
+  "FD003": 135,
+  "FD004": 118
+ },
+ "cost_assumptions": {
+  "missed_warning": 100.0,
+  "planned_visit": 10.0,
+  "wasted_cycle": 0.1,
+  "alert": 0.5,
+  "note": "Assumed values in arbitrary units, not data."
+ },
+ "rul_band_edges": [
+  0,
+  30,
+  60,
+  100,
+  125
+ ],
+ "test_engines": {
+  "v3": {
+   "overall": {
+    "n": 707,
+    "rmse": 12.55,
+    "mae": 8.61,
+    "bias": 0.762
+   },
+   "by_fleet": {
+    "FD001": {
+     "n": 100,
+     "rmse": 12.394,
+     "mae": 8.742,
+     "bias": -0.43,
+     "nasa_score": 275.6
+    },
+    "FD002": {
+     "n": 259,
+     "rmse": 11.784,
+     "mae": 8.538,
+     "bias": -0.172,
+     "nasa_score": 593.6
+    },
+    "FD003": {
+     "n": 100,
+     "rmse": 12.628,
+     "mae": 8.489,
+     "bias": 4.315,
+     "nasa_score": 327.8
+    },
+    "FD004": {
+     "n": 248,
+     "rmse": 13.333,
+     "mae": 8.681,
+     "bias": 0.785,
+     "nasa_score": 1128.2
+    }
+   },
+   "intervals": {
+    "overall": {
+     "coverage": 0.8897,
+     "mean_width": 29.04,
+     "winkler": 52.18,
+     "engines": 707
+    },
+    "by_fleet": {
+     "FD001": {
+      "coverage": 0.88,
+      "mean_width": 31.26,
+      "winkler": 48.82,
+      "engines": 100
+     },
+     "FD002": {
+      "coverage": 0.9266,
+      "mean_width": 30.0,
+      "winkler": 43.36,
+      "engines": 259
+     },
+     "FD003": {
+      "coverage": 0.84,
+      "mean_width": 29.0,
+      "winkler": 55.58,
+      "engines": 100
+     },
+     "FD004": {
+      "coverage": 0.875,
+      "mean_width": 27.15,
+      "winkler": 61.38,
+      "engines": 248
+     }
+    },
+    "by_rul_band": {
+     "0-30": {
+      "coverage": 0.9937,
+      "mean_width": 18.48,
+      "winkler": 18.68,
+      "engines": 159
+     },
+     "30-60": {
+      "coverage": 0.9561,
+      "mean_width": 32.83,
+      "winkler": 41.11,
+      "engines": 114
+     },
+     "60-100": {
+      "coverage": 0.7232,
+      "mean_width": 43.0,
+      "winkler": 119.75,
+      "engines": 177
+     },
+     "100-125": {
+      "coverage": 0.9105,
+      "mean_width": 24.28,
+      "winkler": 31.28,
+      "engines": 257
+     }
+    }
+   }
+  },
+  "published_v1": {
+   "pooled": {
+    "mae": 12.199859619140625,
+    "rmse": 17.58058738708496,
+    "n": 707
+   },
+   "per_subset": {
+    "FD001": {
+     "rmse": 16.976688385009766,
+     "mae": 12.214000701904297,
+     "nasa_score": 810.1682739257812,
+     "n": 100
+    },
+    "FD002": {
+     "rmse": 18.048063278198242,
+     "mae": 12.862934112548828,
+     "nasa_score": 2126.2734375,
+     "n": 259
+    },
+    "FD003": {
+     "rmse": 14.520471572875977,
+     "mae": 9.933000564575195,
+     "nasa_score": 601.9139404296875,
+     "n": 100
+    },
+    "FD004": {
+     "rmse": 18.431161880493164,
+     "mae": 12.415726661682129,
+     "nasa_score": 2841.014404296875,
+     "n": 248
+    }
+   },
+   "conformal": {
+    "alpha": 0.1,
+    "calibration_n": 142,
+    "application_n": 565,
+    "quantile": 33.269999999999996,
+    "coverage_application": 0.9292035398230089,
+    "coverage_by_subset": {
+     "FD001": {
+      "n": 100,
+      "coverage": 0.95
+     },
+     "FD002": {
+      "n": 259,
+      "coverage": 0.915057915057915
+     },
+     "FD003": {
+      "n": 100,
+      "coverage": 0.94
+     },
+     "FD004": {
+      "n": 106,
+      "coverage": 0.9339622641509434
+     }
+    }
+   }
+  },
+  "published_v2": {
+   "n_test_engines": 707,
+   "n_calibration_engines": 142,
+   "pooled": {
+    "mae": 9.88359260559082,
+    "rmse": 14.078670501708984
+   },
+   "per_subset": {
+    "FD001": {
+     "n": 100,
+     "mae": 9.57699966430664,
+     "rmse": 13.248573303222656,
+     "nasa_score": 322.6107482910156
+    },
+    "FD002": {
+     "n": 259,
+     "mae": 9.473746299743652,
+     "rmse": 13.517081260681152,
+     "nasa_score": 1037.0252685546875
+    },
+    "FD003": {
+     "n": 100,
+     "mae": 10.23699951171875,
+     "rmse": 14.965335845947266,
+     "nasa_score": 952.425048828125
+    },
+    "FD004": {
+     "n": 248,
+     "mae": 10.292742729187012,
+     "rmse": 14.599886894226074,
+     "nasa_score": 1586.471435546875
+    }
+   },
+   "conformal_split": {
+    "alpha": 0.1,
+    "quantile": 27.800003051757812,
+    "quantile_saturated": false,
+    "coverage": 0.9278642149929278,
+    "mean_width": 44.93635559082031,
+    "by_subset": {
+     "FD001": {
+      "n": 100,
+      "coverage": 0.95,
+      "mean_width": 45.721004486083984
+     },
+     "FD002": {
+      "n": 259,
+      "coverage": 0.9305019305019305,
+      "mean_width": 44.167572021484375
+     },
+     "FD003": {
+      "n": 100,
+      "coverage": 0.9,
+      "mean_width": 45.60200119018555
+     },
+     "FD004": {
+      "n": 248,
+      "coverage": 0.9274193548387096,
+      "mean_width": 45.15443801879883
+     }
+    },
+    "by_rul_band": {
+     "0-30": {
+      "n": 159,
+      "coverage": 1.0,
+      "mean_width": 45.3597526550293
+     },
+     "31-60": {
+      "n": 114,
+      "coverage": 0.9385964912280702,
+      "mean_width": 55.0517578125
+     },
+     "61-100": {
+      "n": 177,
+      "coverage": 0.8248587570621468,
+      "mean_width": 49.64237976074219
+     },
+     ">100": {
+      "n": 257,
+      "coverage": 0.9494163424124513,
+      "mean_width": 36.94630813598633
+     }
+    }
+   },
+   "conformal_mondrian_by_predicted_rul_band": {
+    "alpha": 0.1,
+    "band_quantiles": {
+     "0-30": {
+      "quantile": 10.700000762939453,
+      "saturated": false,
+      "n_cal": 17
+     },
+     "31-60": {
+      "quantile": 22.599998474121094,
+      "saturated": false,
+      "n_cal": 14
+     },
+     "61-100": {
+      "quantile": 31.099998474121094,
+      "saturated": false,
+      "n_cal": 29
+     },
+     ">100": {
+      "quantile": 20.300003051757812,
+      "saturated": false,
+      "n_cal": 82
+     }
+    },
+    "coverage": 0.8910891089108911,
+    "mean_width": 36.21980667114258,
+    "by_subset": {
+     "FD001": {
+      "n": 100,
+      "coverage": 0.9,
+      "mean_width": 37.5359992980957
+     },
+     "FD002": {
+      "n": 259,
+      "coverage": 0.8996138996138996,
+      "mean_width": 35.24864959716797
+     },
+     "FD003": {
+      "n": 100,
+      "coverage": 0.87,
+      "mean_width": 36.82599639892578
+     },
+     "FD004": {
+      "n": 248,
+      "coverage": 0.8870967741935484,
+      "mean_width": 36.4588737487793
+     }
+    },
+    "by_rul_band": {
+     "0-30": {
+      "n": 159,
+      "coverage": 0.9622641509433962,
+      "mean_width": 22.513837814331055
+     },
+     "31-60": {
+      "n": 114,
+      "coverage": 0.9385964912280702,
+      "mean_width": 47.22544479370117
+     },
+     "61-100": {
+      "n": 177,
+      "coverage": 0.7288135593220338,
+      "mean_width": 49.779659271240234
+     },
+     ">100": {
+      "n": 257,
+      "coverage": 0.9377431906614786,
+      "mean_width": 30.478601455688477
+     }
+    }
+   }
+  },
+  "note": "D1 was found on these engines, so fixing it here is expected and is not independent evidence."
+ }
+}

@@ -1,6 +1,6 @@
 # TurbineAgent — NASA C-MAPSS Fleet Health Monitor
 
-> **Serving boundary:** the default application uses the v1 agents and serves precomputed results through FastAPI. The v2 metrics below describe separate evaluation experiments; v2 is not yet promoted into the default serving path. This is a portfolio system, not evidence of production deployment.
+> **Serving boundary:** the default application uses the v1 agents and serves precomputed results through FastAPI. The v2 metrics below describe separate evaluation experiments; v3 is a frozen, separately evaluated model. Neither v2 nor v3 is in the default serving path yet. This is a portfolio system, not evidence of production deployment.
 
 
 > A multi-agent AI system for predictive maintenance of aircraft turbofan engines.
@@ -46,7 +46,8 @@ TurbineAgent monitors a fleet of **707 turbofan engines** in real time across th
 | Engines flagged anomalous | **26.9%** (190 / 707) |
 | Fleet classified CRITICAL / HIGH | **10 / 93 engines** (interim policy 1.1.0; v1's rules gave 10 / 19) |
 
-The numbers above are v1 (the deployed dashboard model). A corrected v2 calibration and retrain does
+The numbers above are v1 (the deployed dashboard model). v3 is more accurate and is frozen but not yet
+served: see [v3: frozen model and one-time holdout result](#v3-frozen-model-and-one-time-holdout-result). A corrected v2 calibration and retrain does
 better on point-prediction accuracy and interval width — see
 [v2: calibration on held-out training engines](#v2-calibration-on-held-out-training-engines).
 
@@ -401,6 +402,47 @@ committed scripts (`scripts/evaluate_rul.py`, `scripts/evaluate_v2.py`) — see 
   model; the v1 checkpoint itself hasn't been retrained.
 
 ---
+
+## v3: frozen model and one-time holdout result
+
+v3 (`models/v3/fleet-v3.1.0`) uses three small transformers for remaining useful life (RUL), a distance
+detector for anomalies, and one priority rule: a predicted RUL of 20 cycles or less is HIGH. **The dashboard
+and API do not use v3 yet.** They still serve v1 predictions with the interim policy.
+
+The models, thresholds and rule were frozen in `reports/v3/freeze.json` and pushed before the 81 holdout
+engines were scored, once, by `training/evaluate_holdout.py`. All figures are in `reports/v3/holdout.json`.
+
+**81 holdout engines, replayed from first cycle to failure**
+
+| System | RUL RMSE, all cycles | Engines without a warning at least 10 cycles before failure |
+|---|---|---|
+| **v3** | **11.32** | **0 of 81** |
+| v2 weights with v1's priority rules | 12.18 | 49 of 81 |
+| v1 recipe retrained on v3's training engines | 18.15 | 49 of 81 |
+
+Zero misses in 81 engines does not mean a zero miss rate: the one-sided 95% upper limit is 3.6%. The shortest
+warning was 14 cycles, and acting on the first warning would have wasted 21.7 cycles of life on average.
+Most of the gain in warnings comes from the rule: v3's predictions with v1's rules miss 10 of 81.
+
+**707 test engines, last recorded cycle**
+
+| | v1 | v2 | v3 |
+|---|---|---|---|
+| RMSE | 17.58 | 14.08 | **12.55** |
+| MAE | 12.20 | 9.88 | **8.61** |
+
+v1's low-RUL fault was found on these test engines, so they are not independent evidence that v3 fixes it. The
+holdout is.
+
+**What did not work or is still weak**
+
+- None of the 800 richer policies tried on validation engines, which also used the anomaly detector, beat the
+  RUL-only rule. The simple rule ships, so the anomaly detector does not affect priority.
+- The 90% prediction intervals cover 91.5% of holdout cycles overall, but only 78.2% when 60 to 100 cycles
+  remain. On the test engines the figures are 89.0% and 72.3%, and FD003 reaches only 84.0%.
+- On validation engines the anomaly detector flags 37% of cycles with 100 or more cycles left, so a flag alone
+  does not mean failure is near.
+- All engines are simulated by C-MAPSS. Nothing here shows how v3 would perform on real engines.
 
 ## v2: calibration on held-out training engines
 

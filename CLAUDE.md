@@ -3,8 +3,8 @@
 The full specification is [docs/V3_SPEC.md](docs/V3_SPEC.md). Reread it and this file at the start of
 every phase and after any context reset. If it conflicts with the code or data, stop and report it.
 
-**Current phase: 2 (split, models, policy, freeze, holdout; sections 6, 7 and 14.1). Stop after the phase report.**
-Working branch: `feat/v3`, local only.
+**Current phase: 2 is finished and the holdout is spent (21 December 2026). Do not start Phase 3 without approval.**
+Working branch: `feat/v3`, pushed at the freeze (`8e3670b`). Later commits are local. Ask before pushing again.
 
 ## Governing rules (section 4)
 
@@ -32,8 +32,9 @@ Python 3.11. These work in PowerShell and bash.
     python training/build_bundle.py <new-id>    # select, calibrate, tune and write a v3 bundle (needs training/runs)
     python training/evaluate_holdout.py --rehearse   # dry run on validation engines
 
-The holdout may be scored once only. Never edit backend/turbine/{features,models,policy,scoring,bundle}.py or
-models/v3 after `reports/v3/freeze.json` exists: that spends the holdout.
+The holdout was scored once, for `fleet-v3.1.0`. Never tune on it or score it again. Editing
+backend/turbine/{features,models,policy,scoring,bundle}.py or models/v3 now needs a new version, whose
+holdout result would no longer be independent.
 Never add a Claude co-author line to commits.
 
 `python main.py` calls the paid Anthropic API and writes to `mlflow.db`. Ask before running it.
