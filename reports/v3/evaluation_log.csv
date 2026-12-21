@@ -7,3 +7,4 @@ date,data,what_was_run,reason
 2026-12-21,707 test engines,"v1, through the existing tests",Phase 1 regression check. No setting was chosen from it
 2026-12-21,Saved v1 results for the 707 test engines,"Interim policy 1.1.0 applied to saved predictions, counts only, no model run (scripts/rebuild_results_v1_1.py)",Check the implementation against section 15.2
 2026-12-21,567 training engines outside v2's calibration set,"v1 replay, missing T50 check and the interim policy (scripts/replay_interim_policy.py). Four runs: three on Python 3.14 and the reported one on 3.11",Check the implementation against section 15.2
+2026-12-21,49 validation_select and 49 validation_policy engines and 99 calibration engines,"Two rehearsals of training/build_bundle.py and evaluate_holdout.py with placeholder networks, then the real build of fleet-v3.0.0","Find bugs, choose models, calibrate and tune. The policy selection test was changed after the first rehearsal, with the owner's approval"
