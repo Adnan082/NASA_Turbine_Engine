@@ -11,7 +11,7 @@ from safetensors.torch import load_file
 
 from . import freeze, policy
 from .features import FeatureTransform
-from .models import ANOMALY_PARAMS, RUL_PARAMS, Autoencoder, RULNet, TreeModel
+from .models import ANOMALY_PARAMS, NETWORKS, RUL_PARAMS, Autoencoder, DistanceDetector, TreeModel
 
 BUNDLES = Path(__file__).resolve().parents[2] / "models" / "v3"
 REQUIRED = {"bundle_id", "git_commit", "split_manifest_sha256", "features", "regimes", "models", "calibration",
@@ -58,12 +58,20 @@ def load_net(net, path):
     return net.eval()
 
 
-def load_rul_model(kind, path):
+def load_rul_model(kind, path, params=None):
     if kind == "trees":
         return TreeModel({k: v.numpy() for k, v in load_file(path).items()})
-    if kind == "cnn_bilstm":
-        return load_net(RULNet(**RUL_PARAMS), path)
+    if kind in NETWORKS:
+        return load_net(NETWORKS[kind](**(params or RUL_PARAMS)), path)
     raise BundleError(f"unknown RUL model kind: {kind}")
+
+
+def load_anomaly_model(kind, path):
+    if kind == "distance":
+        return DistanceDetector({k: v.numpy() for k, v in load_file(path).items()})
+    if kind == "autoencoder":
+        return load_net(Autoencoder(**ANOMALY_PARAMS), path)
+    raise BundleError(f"unknown anomaly model kind: {kind}")
 
 
 class Bundle:
@@ -99,10 +107,10 @@ class Bundle:
         self.policy, self.limits = m["policy"], m["limits"]
         self.interval = m["calibration"]["interval"]
         self.transform = FeatureTransform(m["regimes"])
-        self.rul_models = [load_rul_model(e["kind"], folder / e["file"])
+        self.rul_models = [load_rul_model(e["kind"], folder / e["file"], e.get("params"))
                            for e in m["models"] if e["role"] == "rul"]
-        anomaly = [folder / e["file"] for e in m["models"] if e["role"] == "anomaly"]
+        anomaly = [e for e in m["models"] if e["role"] == "anomaly"]
         if not self.rul_models or len(anomaly) != 1:
             raise BundleError("a bundle needs RUL weights and one anomaly model")
-        self.anomaly_net = load_net(Autoencoder(**ANOMALY_PARAMS), anomaly[0])
+        self.anomaly_net = load_anomaly_model(anomaly[0].get("kind", "autoencoder"), folder / anomaly[0]["file"])
         self.folder = folder

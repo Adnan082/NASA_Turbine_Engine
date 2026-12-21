@@ -26,6 +26,26 @@ class RULNet(nn.Module):
         return self.fc(x[:, -1]).squeeze(1)
 
 
+class TransformerNet(nn.Module):
+    """Attention over the 50 cycles. The prediction is read from the latest cycle and the average."""
+
+    def __init__(self, sensors=16, width=96, heads=4, layers=3, dropout=0.1, window=50):
+        super().__init__()
+        self.project = nn.Linear(sensors, width)
+        self.position = nn.Parameter(torch.randn(1, window, width) * 0.02)
+        layer = nn.TransformerEncoderLayer(width, heads, width * 2, dropout, "gelu", batch_first=True, norm_first=True)
+        self.encoder = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.head = nn.Sequential(nn.LayerNorm(width * 2), nn.Linear(width * 2, 64), nn.GELU(),
+                                  nn.Dropout(dropout), nn.Linear(64, 1))
+
+    def forward(self, x):
+        x = self.encoder(self.project(x) + self.position)
+        return self.head(torch.cat([x[:, -1], x.mean(dim=1)], dim=1)).squeeze(1) * MAX_RUL
+
+
+NETWORKS = {"cnn_bilstm": RULNet, "transformer": TransformerNet}
+
+
 class Autoencoder(nn.Module):
     def __init__(self, sensors=16, hidden=64):
         super().__init__()
@@ -116,6 +136,40 @@ def predict_rul(models, windows, index, batch=512):
     return np.mean(predictions, axis=0)
 
 
+class DistanceDetector:
+    """How far a window's average sits from its fleet's early-life windows, allowing for how
+    sensors move together. Averaging 50 cycles removes most of the sensor noise."""
+
+    FLEETS = ("FD001", "FD002", "FD003", "FD004")
+
+    def __init__(self, arrays):
+        self.mean, self.precision = (np.asarray(arrays[k], dtype=np.float64) for k in ("mean", "precision"))
+
+    @classmethod
+    def fit(cls, averages, fleet):
+        """`averages` is one row per early-life window, `fleet` its position in FLEETS."""
+        means, precisions = [], []
+        for n in range(len(cls.FLEETS)):
+            x = np.asarray(averages[fleet == n], dtype=np.float64)
+            covariance = np.cov(x, rowvar=False)
+            covariance += np.eye(len(covariance)) * 1e-3 * np.trace(covariance) / len(covariance)
+            means.append(x.mean(axis=0))
+            precisions.append(np.linalg.inv(covariance))
+        return cls({"mean": np.array(means), "precision": np.array(precisions)})
+
+    def score(self, windows, index):
+        if not len(index):
+            return np.empty(0)
+        fleet = windows.rows["fleet"].map(self.FLEETS.index).to_numpy()[index]
+        average = np.concatenate([windows.get(index[i:i + 4096]).mean(axis=1, dtype=np.float64)
+                                  for i in range(0, len(index), 4096)])
+        d = average - self.mean[fleet]
+        return np.einsum("ni,nij,nj->n", d, self.precision[fleet], d) / d.shape[1]
+
+
 def reconstruction_error(net, windows, index, batch=512):
+    """The anomaly score: higher means less like early life."""
+    if isinstance(net, DistanceDetector):
+        return net.score(windows, index)
     net.eval()
     return _run(lambda x: ((net(x) - x) ** 2).mean(dim=(1, 2)), windows, index, batch)
