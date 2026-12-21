@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-21",
+  "reason": "v3.0 models, thresholds and policy are final",
+  "commit": "b1dba671fefaa124b80874fea03e7807eaa03804",
+  "bundle_id": "fleet-v3.1.0",
+  "bundle_sha256": "78bcf783c5bd798dd64fcc686463a7ff2efa508cec1216fdb4f43e560aafee61",
+  "policy_version": "2.0.0",
+  "code_sha256": "e4db79ef25b385f1b5feed47fda2b052ad907ff26bad0bbb35468fbc2e87d1f0",
+  "plan": "Open the holdout and the 707 test engines once with training/evaluate_holdout.py. If the shipped policy misses more engines than the RUL-only rule on the holdout, the RUL-only rule ships instead."
+}
