@@ -3,7 +3,8 @@
 The full specification is [docs/V3_SPEC.md](docs/V3_SPEC.md). Reread it and this file at the start of
 every phase and after any context reset. If it conflicts with the code or data, stop and report it.
 
-**Current phase: 2 is finished and the holdout is spent (21 December 2026). Do not start Phase 3 without approval.**
+**Current phase: 3 (N-CMAPSS DS02 sensor faults; section 6.7), done before phases 4 and 7 at the owner's request. Phases 1 and 2 are finished and the C-MAPSS holdout is spent. Stop after the phase report.**
+N-CMAPSS test engines 11, 14 and 15 stay locked until `reports/v3/flight_freeze.json` exists. Set `NCMAPSS_FILE` to the DS02 file, which is kept outside the repository.
 Working branch: `feat/v3`, pushed at the freeze (`8e3670b`). Later commits are local. Ask before pushing again.
 
 ## Governing rules (section 4)
