@@ -7,6 +7,9 @@ policy rule. That one first demanded at least 15 cycles of warning for every eng
 on validation_policy showed that no setting met it, nor did the RUL-only rule itself, so on
 21 December 2026 the project owner approved using the test in section 7.3 instead.
   RUL model   lowest RMSE on validation_select
+  Anomaly     highest flag rate in the last 30 cycles, averaged over the four sub-datasets, on
+              validation_select. Both detectors have their thresholds set at the same 5% false-alarm
+              level on calibration engines. Rule fixed before the distance detector was trained.
   Interval    lowest mean Winkler score on validation_policy
   Policy      settings that beat the RUL-only rule on validation_policy, with and without the
               same persistence (section 7.3), then the least useful life wasted, then the
@@ -29,14 +32,18 @@ from train_anomaly import early_life
 from turbine import backtest, bundle, freeze, policy
 from turbine.features import WINDOW, WindowSet
 from turbine.intervals import calibrate, fit_scale, interval
-from turbine.models import ANOMALY_PARAMS, Autoencoder, predict_rul, reconstruction_error
-from turbine.scoring import decide_all, evidence
+from turbine.models import predict_rul, reconstruction_error
+from turbine.scoring import decide_all, evidence, severity_of
 
 SEEDS = [0, 1, 2]
 ALPHA, FALSE_ALARM = 0.10, 0.05
 CUTOFF_SEED = 20261220
 TUNING_WORKERS = 4
 LIMITS = {"max_repeats": 8, "min_history": 20}
+RUL_CANDIDATES = (("cnn", "cnn_bilstm", "rul_v3_seed{}"), ("gbm", "trees", "gbm_seed{}"),
+                  ("cnn_searched", "cnn_bilstm", "search_cnn_bilstm_seed{}"),
+                  ("transformer", "transformer", "search_transformer_seed{}"))
+ANOMALY_CANDIDATES = {"autoencoder": "anomaly_v3.safetensors", "distance": "anomaly_distance.safetensors"}
 BANDS = [0, 30, 60, 100, 125]
 BAND_NAMES = ["0-30", "30-60", "60-100", "100-125"]
 GRID = {
@@ -79,36 +86,45 @@ def interval_report(rows, low, high):
             "by_rul_band": {k: stats(table[table["band"] == k]) for k in BAND_NAMES}}
 
 
+def run_record(name):
+    return json.loads((RUNS / f"{name}.json").read_text())
+
+
 def select_rul(transform):
     val = windows_and_target(transform, "validation_select")
     index, actual = np.arange(len(val)), val.rows["rul"].to_numpy()
     models, candidates = {}, {}
-    for family, kind, pattern in (("cnn", "cnn_bilstm", "rul_v3_seed{}"), ("gbm", "trees", "gbm_seed{}")):
-        files = [RUNS / f"{pattern.format(s)}.safetensors" for s in SEEDS]
-        single = [predict_rul([bundle.load_rul_model(kind, f)], val, index) for f in files]
-        for seed, file, predicted in zip(SEEDS, files, single):
-            models[f"{family}_seed{seed}"], candidates[f"{family}_seed{seed}"] = [(kind, file)], predicted
-        models[f"{family}_mean_of_3"] = [(kind, f) for f in files]
+    for family, kind, pattern in RUL_CANDIDATES:
+        # inherited settings are the defaults in models.py, searched ones are stored with the run
+        entries = [(kind, RUNS / f"{pattern.format(s)}.safetensors",
+                    run_record(pattern.format(s)).get("params") if pattern.startswith("search") else None)
+                   for s in SEEDS]
+        single = [predict_rul([bundle.load_rul_model(*e)], val, index) for e in entries]
+        for seed, entry, predicted in zip(SEEDS, entries, single):
+            models[f"{family}_seed{seed}"], candidates[f"{family}_seed{seed}"] = [entry], predicted
+        models[f"{family}_mean_of_3"] = entries
         candidates[f"{family}_mean_of_3"] = np.mean(single, axis=0)
     scores = {k: errors(p, actual) for k, p in candidates.items()}
     chosen = min(scores, key=lambda k: scores[k]["rmse"])
     kept, predicted = models[chosen], candidates[chosen]
     history = pd.cut(val.rows["cycle"], [0, 10, 20, 30, 49, 1000],
                      labels=["1-10", "11-20", "21-30", "31-49", "50+"]).astype(str)
-    half = json.loads((RUNS / "rul_v3_seed0_frac0.5.json").read_text())["history"]
+    half, search = run_record("rul_v3_seed0_frac0.5")["history"], run_record("search_trials")
     report = {
         "candidates": scores, "chosen": chosen,
         "chosen_by_fleet": by_group(predicted, val.rows, val.rows["fleet"]),
         "chosen_by_rul_band": by_group(predicted, val.rows, band(val.rows["rul"]).astype(str)),
         "chosen_by_history_length": by_group(predicted, val.rows, history),
         "learning_curve": {
-            "gbm": json.loads((RUNS / "gbm.json").read_text()),
+            "gbm": run_record("gbm"),
             "cnn_seed0_half_the_engines_rmse": round(min(h["val_rmse"] for h in half), 3),
             "cnn_seed0_all_engines_rmse": scores["cnn_seed0"]["rmse"]},
-        "training": [{k: v for k, v in json.loads((RUNS / f"rul_v3_seed{s}.json").read_text()).items()
-                      if k != "history"} for s in SEEDS],
-        "note": "validation_select was also used for early stopping, which slightly favours the CNN. "
-                "Hyperparameters were inherited from v1's search over all 709 engines.",
+        "training": [{k: v for k, v in run_record(pattern.format(s)).items() if k != "history"}
+                     for _, kind, pattern in RUL_CANDIDATES if kind != "trees" for s in SEEDS],
+        "search": search,
+        "note": "The networks were stopped early on validation_select, and the searched ones also had their "
+                "settings chosen on it, so their scores here are optimistic. The trees used it only for this "
+                "comparison. Candidates named cnn use settings inherited from v1's search over all 709 engines.",
     }
     return kept, report, (predicted, actual)
 
@@ -121,13 +137,30 @@ def calibrate_all(transform, nets, scale):
     predicted, actual = predict_rul(nets, cal, cut), cal.rows["rul"].to_numpy()[cut]
     fixed, scaled = calibrate(predicted, actual, ALPHA), calibrate(predicted, actual, ALPHA, scale)
 
-    anomaly = bundle.load_net(Autoencoder(**ANOMALY_PARAMS), RUNS / "anomaly_v3.safetensors")
     early = np.flatnonzero(early_life(cal.rows))
-    error, regime = reconstruction_error(anomaly, cal, early), cal.rows["regime"].to_numpy()[early]
-    thresholds = {r: float(np.quantile(error[regime == r], 1 - FALSE_ALARM, method="higher"))
-                  for r in transform.regimes}
+    regime = cal.rows["regime"].to_numpy()[early]
     counts = {r: int((regime == r).sum()) for r in transform.regimes}
-    return fixed, scaled, anomaly, thresholds, counts
+    detectors = {}
+    for kind, file in ANOMALY_CANDIDATES.items():
+        net = bundle.load_anomaly_model(kind, RUNS / file)
+        error = reconstruction_error(net, cal, early)
+        detectors[kind] = net, {r: float(np.quantile(error[regime == r], 1 - FALSE_ALARM, method="higher"))
+                                for r in transform.regimes}
+    return fixed, scaled, detectors, counts
+
+
+def select_anomaly(transform, detectors):
+    val = windows_and_target(transform, "validation_select")
+    rows, index, scores = val.rows, np.arange(len(val)), {}
+    late, early = rows["left"] <= 30, early_life(rows)
+    for kind, (net, thresholds) in detectors.items():
+        flagged = pd.Series([severity_of(e, thresholds[r]) != "NORMAL" for e, r in
+                             zip(reconstruction_error(net, val, index), rows["regime"])], index=rows.index)
+        by_fleet = flagged[late].groupby(rows["fleet"][late]).mean()
+        scores[kind] = {"flag_rate_last_30_cycles": round(float(by_fleet.mean()), 4),
+                        "by_fleet": by_fleet.round(4).to_dict(),
+                        "flag_rate_early_life": round(float(flagged[early].mean()), 4)}
+    return max(scores, key=lambda k: scores[k]["flag_rate_last_30_cycles"]), scores
 
 
 def replay(rows, settings):
@@ -170,10 +203,13 @@ def main():
     transform = fit_transform()
     print("Selecting the RUL model...")
     kept, rul_report, (predicted, actual) = select_rul(transform)
-    nets = [bundle.load_rul_model(kind, file) for kind, file in kept]
+    nets = [bundle.load_rul_model(*entry) for entry in kept]
     print(json.dumps(rul_report["candidates"], indent=1), rul_report["chosen"])
     print("Calibrating...")
-    fixed, scaled, anomaly, thresholds, counts = calibrate_all(transform, nets, fit_scale(predicted, actual))
+    fixed, scaled, detectors, counts = calibrate_all(transform, nets, fit_scale(predicted, actual))
+    detector, detector_scores = select_anomaly(transform, detectors)
+    anomaly, thresholds = detectors[detector]
+    print(json.dumps(detector_scores, indent=1), detector)
 
     class Draft:  # what evidence() needs, before a bundle exists on disk
         pass
@@ -199,6 +235,7 @@ def main():
                                      "by_fleet": by_group(rows["predicted"], rows, rows["fleet"])},
         "intervals": {"chosen": name, **intervals},
         "anomaly": {
+            "chosen": detector, "candidates_on_validation_select": detector_scores,
             "calibration_windows_per_regime": counts,
             "flag_rate_by_rul_band": {b: round(float(flagged[band(rows["rul"]).astype(str) == b].mean()), 4)
                                       for b in BAND_NAMES},
@@ -212,11 +249,12 @@ def main():
 
     folder.mkdir(parents=True)
     models = []
-    for i, (kind, file) in enumerate(kept):
+    for i, (kind, file, params) in enumerate(kept):
         shutil.copyfile(file, folder / f"rul_{i}.safetensors")
-        models.append({"role": "rul", "kind": kind, "file": f"rul_{i}.safetensors"})
-    shutil.copyfile(RUNS / "anomaly_v3.safetensors", folder / "anomaly.safetensors")
-    models.append({"role": "anomaly", "file": "anomaly.safetensors"})
+        models.append({"role": "rul", "kind": kind, "file": f"rul_{i}.safetensors",
+                       **({"params": params} if params else {})})
+    shutil.copyfile(RUNS / ANOMALY_CANDIDATES[detector], folder / "anomaly.safetensors")
+    models.append({"role": "anomaly", "kind": detector, "file": "anomaly.safetensors"})
     for entry in models:
         entry["sha256"] = freeze.file_sha256(folder / entry["file"])
     REPORTS.mkdir(parents=True, exist_ok=True)
