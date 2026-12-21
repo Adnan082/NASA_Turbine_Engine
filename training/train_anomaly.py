@@ -9,12 +9,14 @@ Usage: python training/train_anomaly.py --recipe v3
 import argparse
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import torch
 from safetensors.torch import save_file
 
 from common import RUNS, WINDOW, fit_transform, windows_and_target
+from fast_step import WORKERS, parallel_reconstruction_step
 from turbine.models import ANOMALY_LR, ANOMALY_PARAMS, Autoencoder
 
 EPOCHS, BATCH, SEED, EARLY_LIFE = 100, 256, 0, 0.30
@@ -39,17 +41,14 @@ def main():
     net = Autoencoder(**ANOMALY_PARAMS)
     optimizer = torch.optim.Adam(net.parameters(), lr=ANOMALY_LR)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, patience=5, factor=0.5)
-    history, started = [], time.time()
+    history, started, pool = [], time.time(), ThreadPoolExecutor(WORKERS)
     for epoch in range(EPOCHS):
         order, total = rng.permutation(index), 0.0
         batches = [order[i:i + BATCH] for i in range(0, len(order), BATCH)]
         for rows in batches:
             x = torch.from_numpy(fit.get(rows))
-            optimizer.zero_grad()
-            loss = ((net(x) - x) ** 2).mean()
-            loss.backward()
+            total += parallel_reconstruction_step(net, x, pool)
             optimizer.step()
-            total += loss.item()
         history.append(total / len(batches))
         if recipe == "v3":  # v1 used a constant learning rate
             scheduler.step(history[-1])

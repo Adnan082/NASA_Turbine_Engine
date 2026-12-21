@@ -13,6 +13,20 @@ import torch
 WORKERS = 6
 
 
+def parallel_reconstruction_step(net, x, pool, workers=WORKERS):
+    """Set the gradients of the autoencoder's mean squared error, computed in chunks."""
+    parameters = list(net.parameters())
+
+    def chunk(part):
+        loss = ((net(part) - part) ** 2).sum() / x.numel()
+        return loss.item(), torch.autograd.grad(loss, parameters)
+
+    results = list(pool.map(chunk, x.chunk(workers)))
+    for i, p in enumerate(parameters):
+        p.grad = sum(grads[i] for _, grads in results)
+    return sum(loss for loss, _ in results)
+
+
 class ParallelStep:
     def __init__(self, net, workers=WORKERS):
         torch.set_num_threads(1)

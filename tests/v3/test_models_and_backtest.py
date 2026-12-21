@@ -4,10 +4,10 @@ import pandas as pd
 import pytest
 import torch
 
-from fast_step import ParallelStep
+from fast_step import ParallelStep, parallel_reconstruction_step
 from turbine import backtest
 from turbine.intervals import calibrate, fit_scale, interval
-from turbine.models import RUL_PARAMS, RULNet, TreeModel
+from turbine.models import RUL_PARAMS, Autoencoder, RULNet, TreeModel
 
 
 def test_parallel_step_gives_the_ordinary_gradient():
@@ -25,6 +25,19 @@ def test_parallel_step_gives_the_ordinary_gradient():
             assert torch.allclose(p.grad, e, rtol=1e-3, atol=1e-3 * float(e.abs().max()))
     finally:
         torch.set_num_threads(threads)
+
+
+def test_parallel_autoencoder_step_gives_the_ordinary_gradient():
+    from concurrent.futures import ThreadPoolExecutor
+    torch.manual_seed(0)
+    net, x = Autoencoder(), torch.randn(64, 50, 16)
+    loss = ((net(x) - x) ** 2).mean()
+    loss.backward()
+    expected = [p.grad.clone() for p in net.parameters()]
+    with ThreadPoolExecutor(3) as pool:
+        assert parallel_reconstruction_step(net, x, pool, 3) == pytest.approx(loss.item(), rel=1e-5)
+    for p, e in zip(net.parameters(), expected):
+        assert torch.allclose(p.grad, e, atol=1e-3 * float(e.abs().max()))
 
 
 def test_tree_export_matches_sklearn():
