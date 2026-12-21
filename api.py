@@ -5,76 +5,74 @@ Run with: uvicorn api:app --reload
 Endpoints:
     GET  /fleet          - all engine results + summary
     GET  /engine/{id}    - single engine details
-    GET  /urgent         - CRITICAL + HIGH engines only
-    POST /chat           - Claude AI chat
+    GET  /urgent         - CRITICAL, UNKNOWN (needs review) and HIGH engines
+    POST /chat           - Claude AI chat; send back the session_id it returns
 """
-import json
-import sys
+import logging
 import os
+import sys
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent / ".env")
 sys.path.append(str(Path(__file__).parent / "agents"))
 
-from agent5_orchestrator import OrchestratorAgent
+from agent4_decision import count_priorities, urgent_records
+from agent5_orchestrator import AI_UNAVAILABLE_MESSAGE, OrchestratorAgent
+from chat_sessions import SessionStore
+from results_store import NO_RESULTS_MESSAGE, load_results
 
-RESULTS_FILE = Path(__file__).parent / "dashboard" / "live_results.json"
+logger = logging.getLogger(__name__)
+
+# Comma-separated list, for example "https://ops.example.com,http://localhost:3000"
+CORS_ORIGINS = [
+    o.strip() for o in os.getenv("TURBINE_CORS_ORIGINS", "http://localhost:8501").split(",") if o.strip()
+]
 
 app = FastAPI(
     title="TurbineAgent API",
-    description="NASA C-MAPSS turbofan engine health monitoring API",
-    version="1.0.0"
+    description="Health monitoring for simulated NASA C-MAPSS turbofan engines. "
+                "Research demonstration, not for operational or flight use.",
+    version="1.1.0"
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"]
+    allow_origins=CORS_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"]
 )
 
-agent5 = OrchestratorAgent()
+agent5   = OrchestratorAgent()
+sessions = SessionStore()
 
 
-def load_results():
-    if not RESULTS_FILE.exists():
-        return {}
-    try:
-        with open(RESULTS_FILE) as f:
-            content = f.read().strip()
-            if not content:
-                return {}
-            return json.loads(content)
-    except (json.JSONDecodeError, OSError):
-        return {}
+def current_results():
+    data = load_results()
+    if not data.get("results"):
+        raise HTTPException(status_code=503, detail=NO_RESULTS_MESSAGE)
+    return data
 
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=4000)
+    session_id: str | None = None  # from an earlier response; the server issues it
+    engine_id: int | None = None
 
 
 # ── GET /fleet ─────────────────────────────────────────────────
 @app.get("/fleet")
 def get_fleet():
-    data    = load_results()
-    results = data.get("results", {})
-
-    if not results:
-        raise HTTPException(status_code=503, detail="No results yet. Run main.py first.")
-
-    engines = list(results.values())
-    priority_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "NONE": 0}
-    for e in engines:
-        priority_counts[e["priority"]] += 1
+    data    = current_results()
+    engines = list(data["results"].values())
 
     return {
         "status"         : data.get("status"),
         "total_engines"  : len(engines),
-        "priority_counts": priority_counts,
+        "priority_counts": count_priorities(engines),
         "engines"        : engines
     }
 
@@ -82,10 +80,7 @@ def get_fleet():
 # ── GET /engine/{id} ───────────────────────────────────────────
 @app.get("/engine/{engine_id}")
 def get_engine(engine_id: int):
-    data    = load_results()
-    results = data.get("results", {})
-
-    record = results.get(str(engine_id))
+    record = current_results()["results"].get(str(engine_id))
     if record is None:
         raise HTTPException(status_code=404, detail=f"Engine {engine_id} not found.")
 
@@ -95,15 +90,7 @@ def get_engine(engine_id: int):
 # ── GET /urgent ────────────────────────────────────────────────
 @app.get("/urgent")
 def get_urgent():
-    data    = load_results()
-    results = data.get("results", {})
-
-    urgent = [
-        e for e in results.values()
-        if e.get("priority") in ["CRITICAL", "HIGH"]
-    ]
-    urgent = sorted(urgent, key=lambda x: x.get("predicted_RUL", 999))
-
+    urgent = urgent_records(current_results()["results"].values())
     return {
         "count"  : len(urgent),
         "engines": urgent
@@ -113,11 +100,13 @@ def get_urgent():
 # ── POST /chat ─────────────────────────────────────────────────
 @app.post("/chat")
 def chat(request: ChatRequest):
-    data      = load_results()
-    decisions = list(data.get("results", {}).values())
+    decisions = list(current_results()["results"].values())
+    session_id, session = sessions.get_or_create(request.session_id)
 
-    if not decisions:
-        raise HTTPException(status_code=503, detail="No results yet. Run main.py first.")
+    try:
+        reply = agent5.chat(request.message, decisions, session, engine_id=request.engine_id)
+    except Exception as e:
+        logger.warning("Chat request failed (%s)", type(e).__name__)
+        raise HTTPException(status_code=503, detail=AI_UNAVAILABLE_MESSAGE)
 
-    reply = agent5.chat(request.message, decisions)
-    return {"response": reply}
+    return {"response": reply, "session_id": session_id}

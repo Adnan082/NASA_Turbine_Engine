@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import json
+import logging
 import time
 import sys
 from pathlib import Path
@@ -13,7 +13,12 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 
 sys.path.append(str(Path(__file__).parent.parent / "agents"))
 
-from agent5_orchestrator import OrchestratorAgent
+from agent4_decision import urgent_records
+from agent5_orchestrator import AI_UNAVAILABLE_MESSAGE, OrchestratorAgent
+from chat_sessions import MAX_MESSAGES, ChatSession
+from results_store import NO_RESULTS_MESSAGE, load_results
+
+logger = logging.getLogger(__name__)
 
 # ── Page Config ───────────────────────────────────────────────
 st.set_page_config(
@@ -243,24 +248,18 @@ hr {
 </style>
 """, unsafe_allow_html=True)
 
-RESULTS_FILE   = Path(__file__).parent / "live_results.json"
-SEVERITY_COLOR = {"NORMAL": "#3fb950", "SUSPICIOUS": "#d29922", "CRITICAL": "#f85149"}
-PRIORITY_COLOR = {"NONE": "#3fb950", "LOW": "#58a6ff", "MEDIUM": "#d29922", "HIGH": "#e3924a", "CRITICAL": "#f85149"}
-
-# ── Load results from JSON ─────────────────────────────────────
-def load_results():
-    if not RESULTS_FILE.exists():
-        return {"status": "waiting", "total": 0, "results": {}}
-    try:
-        with open(RESULTS_FILE, "r") as f:
-            content = f.read().strip()
-            if not content:
-                return {"status": "waiting", "total": 0, "results": {}}
-            return json.loads(content)
-    except (json.JSONDecodeError, OSError):
-        return {"status": "waiting", "total": 0, "results": {}}
+SEVERITY_COLOR = {"NORMAL": "#3fb950", "SUSPICIOUS": "#d29922", "CRITICAL": "#f85149", "UNKNOWN": "#bc8cff"}
+PRIORITY_COLOR = {"UNKNOWN": "#bc8cff", "NONE": "#3fb950", "LOW": "#58a6ff", "MEDIUM": "#d29922", "HIGH": "#e3924a", "CRITICAL": "#f85149"}
 
 # ── Build DataFrame ───────────────────────────────────────────
+TABLE_COLUMNS = ["engine_id", "predicted_RUL", "severity", "decision", "priority", "action", "review_status"]
+
+def urgent_table(results: dict, extra=()):
+    """Urgent engines, most urgent first. UNKNOWN sits directly below CRITICAL."""
+    rows = urgent_records(results.values())
+    rows += sorted((r for r in results.values() if r["priority"] in extra), key=lambda r: r["predicted_RUL"])
+    return pd.DataFrame(rows).reindex(columns=TABLE_COLUMNS)
+
 def build_df(results: dict):
     if not results:
         return pd.DataFrame()
@@ -317,6 +316,9 @@ st.sidebar.markdown("""
     <div style="font-family:'Inter',sans-serif; font-size:0.6875rem; color:#30363d; letter-spacing:0.02em;">
         Powered by Anthropic Claude Haiku
     </div>
+    <div style="font-family:'Inter',sans-serif; font-size:0.75rem; color:#8b949e; margin-top:0.5rem;">
+        Simulated data. Not for operational or flight use.
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -337,7 +339,7 @@ if page == "Live Stream":
 
         with placeholder.container():
             if status == "waiting":
-                st.info("STANDBY — Awaiting pipeline signal. Execute `python main.py` to initiate.")
+                st.info(f"{NO_RESULTS_MESSAGE}. Run `python main.py` or `python scripts/rebuild_results_v1_1.py`.")
             elif status == "running":
                 st.success(f"PIPELINE ACTIVE — {total} engines processed")
             else:
@@ -346,8 +348,9 @@ if page == "Live Stream":
             if results:
                 df = build_df(results)
 
-                col1, col2, col3, col4, col5 = st.columns(5)
+                col1, col2, col3, col4, col5, col6 = st.columns(6)
                 col1.metric("PROCESSED",  total)
+                col6.metric("NEEDS REVIEW", int((df["priority"] == "UNKNOWN").sum()))
                 col2.metric("CRITICAL",   int((df["priority"] == "CRITICAL").sum()))
                 col3.metric("HIGH",       int((df["priority"] == "HIGH").sum()))
                 col4.metric("MEDIUM",     int((df["priority"] == "MEDIUM").sum()))
@@ -382,16 +385,13 @@ if page == "Live Stream":
                     fig.update_layout(**PLOT_LAYOUT)
                     st.plotly_chart(fig, use_container_width=True)
 
-                urgent = df[df["priority"].isin(["CRITICAL", "HIGH"])].sort_values("predicted_RUL")
+                urgent = urgent_table(results)
                 if not urgent.empty:
                     st.markdown(
                         f'<div class="section-header">Urgent engines — {len(urgent)} requiring immediate attention</div>',
                         unsafe_allow_html=True
                     )
-                    st.dataframe(
-                        urgent[["engine_id", "predicted_RUL", "severity", "decision", "priority", "action"]],
-                        use_container_width=True
-                    )
+                    st.dataframe(urgent, use_container_width=True)
 
         if status == "complete":
             break
@@ -409,12 +409,13 @@ elif page == "Fleet Overview":
     results = data.get("results", {})
 
     if not results:
-        st.warning("No telemetry received. Execute `python main.py` to begin analysis.")
+        st.warning(f"{NO_RESULTS_MESSAGE}. Run `python main.py` or `python scripts/rebuild_results_v1_1.py`.")
     else:
         df = build_df(results)
 
-        col1, col2, col3, col4, col5 = st.columns(5)
+        col1, col2, col3, col4, col5, col6 = st.columns(6)
         col1.metric("TOTAL ENGINES",  len(df))
+        col6.metric("NEEDS REVIEW",   int((df["priority"] == "UNKNOWN").sum()))
         col2.metric("HEALTHY",        int((df["priority"] == "NONE").sum()))
         col3.metric("MONITOR",        int((df["priority"] == "LOW").sum()))
         col4.metric("MAINTENANCE",    int((df["priority"].isin(["MEDIUM", "HIGH"])).sum()))
@@ -448,12 +449,9 @@ elif page == "Fleet Overview":
             st.plotly_chart(fig, use_container_width=True)
 
         st.markdown('<div class="section-header">Engines requiring attention</div>', unsafe_allow_html=True)
-        urgent = df[df["priority"].isin(["CRITICAL", "HIGH", "MEDIUM"])].sort_values("predicted_RUL")
+        urgent = urgent_table(results, extra=["MEDIUM"])
         if not urgent.empty:
-            st.dataframe(
-                urgent[["engine_id", "predicted_RUL", "severity", "decision", "priority", "action"]],
-                use_container_width=True
-            )
+            st.dataframe(urgent, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════
 # PAGE 2 — Engine Detail
@@ -466,28 +464,33 @@ elif page == "Engine Detail":
     results = data.get("results", {})
 
     if not results:
-        st.warning("No telemetry received. Execute `python main.py` to begin analysis.")
+        st.warning(f"{NO_RESULTS_MESSAGE}. Run `python main.py` or `python scripts/rebuild_results_v1_1.py`.")
     else:
         df        = build_df(results)
         engine_id = st.selectbox("SELECT ENGINE", df["engine_id"].tolist())
         engine    = df[df["engine_id"] == engine_id].iloc[0]
 
         priority = engine["priority"]
-        color_map = {"CRITICAL": "#ff2244", "HIGH": "#ff6600", "MEDIUM": "#ffaa00", "LOW": "#00aaff", "NONE": "#00ff88"}
-        eng_color = color_map.get(priority, "#00d4ff")
+        color_map = {"CRITICAL": "#ff2244", "UNKNOWN": "#bc8cff", "HIGH": "#ff6600", "MEDIUM": "#ffaa00", "LOW": "#00aaff", "NONE": "#00ff88"}
+        eng_color = color_map.get(priority, "#bc8cff")
 
+        has_rul = pd.notna(engine["predicted_RUL"])
         rul_ci = engine.get("rul_ci")
-        rul_label = (
-            f"{engine['predicted_RUL']:.1f} ± {rul_ci:.0f} cycles"
-            if rul_ci is not None
-            else f"{engine['predicted_RUL']:.1f} cycles"
-        )
+        if not has_rul:
+            rul_label = "Not available"
+        elif pd.notna(rul_ci):
+            rul_label = f"{engine['predicted_RUL']:.1f} ± {rul_ci:.0f} cycles"
+        else:
+            rul_label = f"{engine['predicted_RUL']:.1f} cycles"
 
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("PREDICTED RUL",  rul_label)
         col2.metric("SEVERITY",       engine["severity"])
         col3.metric("PRIORITY",       engine["priority"])
         col4.metric("DECISION",       engine["decision"])
+
+        if engine.get("review_status") == "NEEDS_REVIEW":
+            st.warning(f"Needs review: {', '.join(engine['reasons'])}. Data quality: {engine['data_quality']}.")
 
         st.markdown("<hr>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
@@ -508,36 +511,39 @@ elif page == "Engine Detail":
             """, unsafe_allow_html=True)
 
         with col2:
-            fig = go.Figure(go.Indicator(
-                mode="gauge+number",
-                value=engine["predicted_RUL"],
-                number={"font": {"family": "Orbitron", "color": "#00d4ff"}, "suffix": " cycles"},
-                title={"text": "PREDICTED RUL", "font": {"family": "Orbitron", "color": "#00d4ff", "size": 12}},
-                gauge={
-                    "axis": {"range": [0, 125], "tickcolor": "#5a9ab5",
-                             "tickfont": {"family": "Rajdhani", "color": "#5a9ab5"}},
-                    "bar":  {"color": eng_color, "thickness": 0.25},
-                    "bgcolor": "rgba(0,0,0,0)",
-                    "bordercolor": "rgba(0,212,255,0.2)",
-                    "steps": [
-                        {"range": [0, 20],   "color": "rgba(255,34,68,0.15)"},
-                        {"range": [20, 50],  "color": "rgba(255,102,0,0.1)"},
-                        {"range": [50, 125], "color": "rgba(0,255,136,0.08)"}
-                    ],
-                    "threshold": {
-                        "line": {"color": "#ff2244", "width": 2},
-                        "thickness": 0.8,
-                        "value": 20
+            if not has_rul:
+                st.info("No valid prediction for this engine. It is not known to be healthy.")
+            else:
+                fig = go.Figure(go.Indicator(
+                    mode="gauge+number",
+                    value=engine["predicted_RUL"],
+                    number={"font": {"family": "Orbitron", "color": "#00d4ff"}, "suffix": " cycles"},
+                    title={"text": "PREDICTED RUL", "font": {"family": "Orbitron", "color": "#00d4ff", "size": 12}},
+                    gauge={
+                        "axis": {"range": [0, 125], "tickcolor": "#5a9ab5",
+                                 "tickfont": {"family": "Rajdhani", "color": "#5a9ab5"}},
+                        "bar":  {"color": eng_color, "thickness": 0.25},
+                        "bgcolor": "rgba(0,0,0,0)",
+                        "bordercolor": "rgba(0,212,255,0.2)",
+                        "steps": [
+                            {"range": [0, 20],   "color": "rgba(255,34,68,0.15)"},
+                            {"range": [20, 50],  "color": "rgba(255,102,0,0.1)"},
+                            {"range": [50, 125], "color": "rgba(0,255,136,0.08)"}
+                        ],
+                        "threshold": {
+                            "line": {"color": "#ff2244", "width": 2},
+                            "thickness": 0.8,
+                            "value": 20
+                        }
                     }
-                }
-            ))
-            fig.update_layout(
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                font=dict(family="Rajdhani", color="#a0c4d8"),
-                height=280
-            )
-            st.plotly_chart(fig, use_container_width=True)
+                ))
+                fig.update_layout(
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    font=dict(family="Rajdhani", color="#a0c4d8"),
+                    height=280
+                )
+                st.plotly_chart(fig, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════
 # PAGE 3 — RUL Analysis
@@ -550,7 +556,7 @@ elif page == "RUL Analysis":
     results = data.get("results", {})
 
     if not results:
-        st.warning("No telemetry received. Execute `python main.py` to begin analysis.")
+        st.warning(f"{NO_RESULTS_MESSAGE}. Run `python main.py` or `python scripts/rebuild_results_v1_1.py`.")
     else:
         df = build_df(results)
 
@@ -629,12 +635,23 @@ elif page == "AI Chat":
         st.error("ANTHROPIC_API_KEY not found in .env file. Add it and restart the dashboard.")
         st.stop()
 
-    if "messages" not in st.session_state:
+    # Each visitor's history lives in their own Streamlit session.
+    if "chat_session" not in st.session_state:
+        st.session_state.chat_session = ChatSession()
         st.session_state.messages = []
+    chat_session = st.session_state.chat_session
+    if chat_session.expired():
+        chat_session.clear()
+        st.session_state.messages = []
+    chat_session.touch()
 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
+
+    if not decisions:
+        st.warning(f"{NO_RESULTS_MESSAGE}. Run `python main.py` or `python scripts/rebuild_results_v1_1.py`.")
+        st.stop()
 
     if prompt := st.chat_input("Query fleet status, engine health, or maintenance priorities..."):
         st.session_state.messages.append({"role": "user", "content": prompt})
@@ -644,16 +661,18 @@ elif page == "AI Chat":
         with st.chat_message("assistant"):
             with st.spinner("Analyzing fleet telemetry..."):
                 try:
-                    response = agent5.chat(prompt, decisions)
-                except Exception as e:
-                    response = f"**Error:** {e}"
+                    response = agent5.chat(prompt, decisions, chat_session)
+                except Exception:
+                    logger.exception("Chat request failed")
+                    response = AI_UNAVAILABLE_MESSAGE
             st.markdown(response)
 
         st.session_state.messages.append({"role": "assistant", "content": response})
+        st.session_state.messages = st.session_state.messages[-MAX_MESSAGES:]
 
     col1, col2 = st.columns([1, 5])
     with col1:
         if st.button("CLEAR"):
             st.session_state.messages = []
-            agent5.reset_conversation()
+            chat_session.clear()
             st.rerun()

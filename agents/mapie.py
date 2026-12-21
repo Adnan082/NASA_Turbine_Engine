@@ -1,11 +1,10 @@
 """
 Run after main.py to compute conformal prediction intervals.
-Enriches live_results.json with rul_lower, rul_upper, rul_ci per engine.
+Enriches the current results with rul_lower, rul_upper, rul_ci per engine.
 
 Usage:
     python Agents/mapie.py
 """
-import json
 import sys
 import numpy as np
 from pathlib import Path
@@ -13,15 +12,15 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent))
 
 from agent2_rul import RULAgent
+from results_store import RESULTS_FILE, load_results, write_results
 
 MODEL_DIR       = Path(__file__).parent.parent / "models"
 MODEL_READY_DIR = Path(__file__).parent.parent / "DATA" / "model_ready"
-RESULTS_FILE    = Path(__file__).parent.parent / "dashboard" / "live_results.json"
 
 
 def main():
     if not RESULTS_FILE.exists():
-        print("No live_results.json found. Run main.py first.")
+        print(f"{RESULTS_FILE} not found. Run main.py first.")
         return
 
     if not (MODEL_READY_DIR / "X_test.npy").exists():
@@ -55,19 +54,18 @@ def main():
     print(f"Conformal quantile (90% coverage): ±{quantile:.1f} cycles")
     print(f"Calibration MAE: {residuals.mean():.2f} cycles")
 
-    # Step 4 — apply intervals to all engines and enrich live_results.json
+    # Step 4 — apply intervals to all engines and enrich the current results
     print("Running predictions on full test set...")
     all_results = agent.predict(X_test)
 
-    print("Enriching live_results.json with confidence intervals...")
-    with open(RESULTS_FILE, "r") as f:
-        data = json.load(f)
+    print("Enriching the current results with confidence intervals...")
+    data = load_results()
 
     results = data.get("results", {})
 
     for record in results.values():
         engine_id = record.get("engine_id")
-        if engine_id is None:
+        if engine_id is None or record.get("predicted_RUL") is None:
             continue
         engine_id = int(engine_id)
         if engine_id >= len(all_results):
@@ -81,8 +79,7 @@ def main():
         record["rul_upper"] = upper
         record["rul_ci"]    = round(quantile, 1)
 
-    with open(RESULTS_FILE, "w") as f:
-        json.dump(data, f)
+    write_results(data)
 
     print(f"Done. All engines enriched with ±{quantile:.1f} cycle confidence intervals.")
 

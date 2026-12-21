@@ -1,7 +1,6 @@
 import asyncio
 import numpy as np
 import sys
-import json
 import mlflow
 from pathlib import Path
 
@@ -11,25 +10,21 @@ sys.path.append(str(Path(__file__).parent / "agents"))
 
 from bus import bus  # noqa: E402
 from orchestrator import Orchestrator  # noqa: E402
+from agent4_decision import count_priorities, format_rul, urgent_records  # noqa: E402
+from results_store import RESULTS_FILE, write_results  # noqa: E402
+from tools import wait_for_reports  # noqa: E402
 
-RESULTS_FILE = Path(__file__).parent / "dashboard" / "live_results.json"
 
-
-def save_results_to_file():
-    results = bus.get_all_results()
-    serializable = {}
-    for k, v in results.items():
-        row = {key: (float(val) if isinstance(val, (int, float)) else val)
-               for key, val in v.items()
-               if key != "sensor_window"}
-        serializable[str(k)] = row
-
-    with open(RESULTS_FILE, "w") as f:
-        json.dump({
-            "status"  : "running",
-            "total"   : len(serializable),
-            "results" : serializable
-        }, f)
+def save_results(status):
+    serializable = {
+        str(engine_id): {k: v for k, v in record.items() if k != "sensor_window"}
+        for engine_id, record in bus.get_all_results().items()
+    }
+    write_results({
+        "status" : status,
+        "total"  : len(serializable),
+        "results": serializable
+    })
 
 
 async def simulate_stream(X_test: np.ndarray, cond_test: np.ndarray, delay: float = 0.1):
@@ -38,8 +33,7 @@ async def simulate_stream(X_test: np.ndarray, cond_test: np.ndarray, delay: floa
     print("=" * 75)
 
     # reset results file
-    with open(RESULTS_FILE, "w") as f:
-        json.dump({"status": "running", "total": 0, "results": {}}, f)
+    write_results({"status": "running", "total": 0, "results": {}})
 
     for engine_id in range(len(X_test)):
         await bus.publish("new_data", {
@@ -50,28 +44,13 @@ async def simulate_stream(X_test: np.ndarray, cond_test: np.ndarray, delay: floa
         await asyncio.sleep(delay)
 
         # write results after every engine
-        save_results_to_file()
+        save_results("running")
 
-    # wait for all events to finish processing
-    await asyncio.sleep(1.0)
+    # AI reports arrive in the background; every result is already saved
+    await wait_for_reports()
+    save_results("complete")
 
-    # mark as complete
-    results = bus.get_all_results()
-    serializable = {}
-    for k, v in results.items():
-        row = {key: (float(val) if isinstance(val, (int, float)) else val)
-               for key, val in v.items()
-               if key != "sensor_window"}
-        serializable[str(k)] = row
-
-    with open(RESULTS_FILE, "w") as f:
-        json.dump({
-            "status"  : "complete",
-            "total"   : len(serializable),
-            "results" : serializable
-        }, f)
-
-    print("\nResults saved to dashboard/live_results.json")
+    print(f"\nResults saved to {RESULTS_FILE}")
 
 
 async def main():
@@ -101,33 +80,31 @@ async def main():
     print("PIPELINE COMPLETE — FINAL SUMMARY")
     print("=" * 75)
 
-    priority_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "NONE": 0}
-    for r in results.values():
-        priority_counts[r["priority"]] += 1
+    priority_counts = count_priorities(results.values())
 
     print(f"\nTotal engines processed: {len(results)}")
     for priority, count in priority_counts.items():
         print(f"  {priority:10} : {count}")
 
     # show urgent engines
-    urgent = [r for r in results.values() if r["priority"] in ["CRITICAL", "HIGH"]]
-    urgent = sorted(urgent, key=lambda x: x["predicted_RUL"])
+    urgent = urgent_records(results.values())
 
     print(f"\nUrgent engines ({len(urgent)}):")
     for r in urgent[:10]:
-        print(f"  Engine {r['engine_id']:3} | RUL: {r['predicted_RUL']:6.1f} | "
+        print(f"  Engine {r['engine_id']:3} | RUL: {format_rul(r['predicted_RUL'])} | "
               f"Severity: {r['severity']:10} | Decision: {r['decision']}")
 
     # ── MLflow tracking ───────────────────────────────────────
     mlflow.set_experiment("TurbineAgent Fleet Monitor")
     with mlflow.start_run():
-        ruls = [r["predicted_RUL"] for r in results.values()]
+        ruls = [r["predicted_RUL"] for r in results.values() if r["predicted_RUL"] is not None]
         mlflow.log_metric("total_engines",    len(results))
         mlflow.log_metric("critical_engines", priority_counts["CRITICAL"])
         mlflow.log_metric("high_engines",     priority_counts["HIGH"])
         mlflow.log_metric("healthy_engines",  priority_counts["NONE"])
-        mlflow.log_metric("avg_predicted_RUL", round(float(np.mean(ruls)), 2))
-        mlflow.log_metric("min_predicted_RUL", round(float(np.min(ruls)), 2))
+        if ruls:
+            mlflow.log_metric("avg_predicted_RUL", round(float(np.mean(ruls)), 2))
+            mlflow.log_metric("min_predicted_RUL", round(float(np.min(ruls)), 2))
         mlflow.log_metric("agent2_mae",  12.20)
         mlflow.log_metric("agent2_rmse", 17.58)
         mlflow.log_param("model", "CNN-BiLSTM")

@@ -1,5 +1,8 @@
+import asyncio
+import logging
 import sys
 import numpy as np
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from langchain_core.tools import Tool
 
@@ -8,11 +11,18 @@ sys.path.append(str(Path(__file__).parent.parent / "event_bus"))
 
 from agent1_anomaly import AnomalyAgent
 from agent2_rul import RULAgent
-from agent4_decision import DecisionAgent
+from agent4_decision import DecisionAgent, is_valid_rul, template_report
 from agent5_orchestrator import OrchestratorAgent
+from input_checks import check_window
 from bus import bus
-from events import AnomalyEvent, RULEvent, DecisionEvent, ReportEvent
+from events import AnomalyEvent, RULEvent
 
+logger = logging.getLogger(__name__)
+
+# From the request to the answer, including time spent queuing for a thread.
+REPORT_TIMEOUT_SECONDS = 60.0
+_report_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="ai-report")
+_pending_reports = set()
 
 MODEL_DIR = Path(__file__).parent.parent / "models"
 
@@ -78,67 +88,68 @@ async def run_rul_prediction(data: dict) -> dict:
     return {"predicted_RUL": event.predicted_RUL}
 
 
+def check_input(data: dict) -> list:
+    """Reason codes for input the models must not see. Empty means usable."""
+    return check_window(data["sensor_window"], data["condition"], agent1.thresholds)
+
+
 async def run_decision(data: dict) -> dict:
-    engine_id     = data["engine_id"]
-    severity      = data["severity"]
-    predicted_RUL = data["predicted_RUL"]
-
-    a1 = [{"engine_index": 0, "status": severity,
-            "reconstruction_error": data.get("reconstruction_error", 0),
-            "threshold": data.get("threshold", 0)}]
-    a2 = [{"engine_index": 0, "predicted_RUL": predicted_RUL, "confidence": 0}]
-
-    decision = agent4.predict(a1, a2)[0]
-
-    event = DecisionEvent(
-        engine_id     = engine_id,
-        severity      = severity,
-        predicted_RUL = predicted_RUL,
-        decision      = decision["decision"],
-        priority      = decision["priority"],
-        action        = decision["action"]
+    decision = agent4.decide(
+        data["predicted_RUL"], data["severity"],
+        data_quality=data.get("data_quality", "OK"), reasons=data.get("reasons", ())
     )
 
     await bus.publish("decision_made", {
-        "engine_id"    : engine_id,
-        "severity"     : event.severity,
-        "predicted_RUL": event.predicted_RUL,
-        "decision"     : event.decision,
-        "priority"     : event.priority,
-        "action"       : event.action
+        "engine_id"    : data["engine_id"],
+        "severity"     : data["severity"],
+        # a value that is not a number cannot be stored or shown
+        "predicted_RUL": data["predicted_RUL"] if is_valid_rul(data["predicted_RUL"]) else None,
+        **decision
     })
 
-    return {"decision": event.decision, "priority": event.priority}
+    return {"decision": decision["decision"], "priority": decision["priority"]}
 
 
 async def run_report(data: dict) -> dict:
+    """Save the result with a templated report, then ask for a written one in the
+    background. The stream never waits for the AI provider or fails with it."""
     engine_id = data["engine_id"]
+    record = {
+        **data,
+        "report"       : template_report(engine_id, data),
+        "report_source": "template"
+    }
+    bus.store_result(engine_id, record)
 
-    # only generate report for HIGH/CRITICAL engines to save API cost
-    if data.get("priority") in ["CRITICAL", "HIGH"]:
-        prompt   = f"Engine {engine_id}: RUL={data['predicted_RUL']:.1f} cycles, Severity={data['severity']}, Decision={data['decision']}. Give a 2 sentence maintenance recommendation."
-        response = agent5.chat(prompt, [data])
-    else:
-        response = f"Engine {engine_id} — {data['decision']}. Action: {data['action']}"
+    # only HIGH/CRITICAL engines, to save API cost
+    if data["priority"] in ["CRITICAL", "HIGH"]:
+        task = asyncio.create_task(_write_ai_report(engine_id, record))
+        _pending_reports.add(task)
+        task.add_done_callback(_pending_reports.discard)
 
-    event = ReportEvent(
-        engine_id = engine_id,
-        report    = response,
-        decision  = data["decision"],
-        priority  = data["priority"]
-    )
+    return {"report": record["report"]}
 
-    bus.store_result(engine_id, {
-        "engine_id"    : engine_id,
-        "severity"     : data["severity"],
-        "predicted_RUL": data["predicted_RUL"],
-        "decision"     : data["decision"],
-        "priority"     : data["priority"],
-        "action"       : data["action"],
-        "report"       : event.report
-    })
 
-    return {"report": event.report}
+async def _write_ai_report(engine_id, record):
+    try:
+        text = await asyncio.wait_for(
+            asyncio.get_running_loop().run_in_executor(
+                _report_pool, agent5.generate_engine_report, dict(record)),
+            REPORT_TIMEOUT_SECONDS
+        )
+    except Exception as e:
+        logger.warning("AI report for engine %s failed (%s). Keeping the template.",
+                       engine_id, type(e).__name__)
+        return
+    # updates this decision's own record, so a newer decision is never overwritten
+    record["report"] = text
+    record["report_source"] = "ai"
+
+
+async def wait_for_reports():
+    """Wait for outstanding reports. Each one is bounded by its timeout."""
+    while _pending_reports:
+        await asyncio.gather(*_pending_reports)
 
 
 # ── LangChain Tools ────────────────────────────────────────────
