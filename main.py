@@ -1,4 +1,5 @@
 import asyncio
+import json
 import numpy as np
 import sys
 import mlflow
@@ -105,8 +106,10 @@ async def main():
         if ruls:
             mlflow.log_metric("avg_predicted_RUL", round(float(np.mean(ruls)), 2))
             mlflow.log_metric("min_predicted_RUL", round(float(np.min(ruls)), 2))
-        mlflow.log_metric("agent2_mae",  12.20)
-        mlflow.log_metric("agent2_rmse", 17.58)
+        # from the evaluation script's own output, never typed in
+        evaluated = json.loads((Path(__file__).parent / "reports" / "v1" / "metrics.json").read_text())["pooled"]
+        mlflow.log_metric("agent2_mae",  evaluated["mae"])
+        mlflow.log_metric("agent2_rmse", evaluated["rmse"])
         mlflow.log_param("model", "CNN-BiLSTM")
         mlflow.log_param("dataset", "NASA C-MAPSS FD001-FD004")
         mlflow.log_param("rul_cap", 125)

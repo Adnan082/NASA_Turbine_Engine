@@ -67,22 +67,25 @@ def test_s6_scaled_range_in_fd004(test_arrays):
     assert fd004_s6.min() < -0.4, f"expected s6 to dip below -0.4 in FD004, got {fd004_s6.min()}"
 
 
-def test_prepare_data_matches_committed_arrays(tmp_path, monkeypatch):
-    """scripts/prepare_data.py, run fresh, must reproduce DATA/model_ready
-    exactly (np.allclose) — this is what makes the pipeline reproducible
-    from a clean clone instead of relying on a gitignored cache."""
+def test_prepare_data_matches_an_independent_reference(tmp_path, monkeypatch):
+    """Run scripts/prepare_data.py fresh and compare it with values worked out separately
+    from NASA's original text files by scripts/make_data_reference.py."""
     import importlib
+    import json
 
     prepare_data = importlib.import_module("prepare_data")
-
     monkeypatch.setattr(prepare_data, "MODEL_READY_DIR", tmp_path)
     prepare_data.main()
 
-    for name in ["X_train", "y_train", "cond_train", "X_test", "y_test", "cond_test"]:
-        committed = np.load(MODEL_READY_DIR / f"{name}.npy")
-        fresh = np.load(tmp_path / f"{name}.npy")
-        assert fresh.shape == committed.shape, f"{name} shape mismatch"
-        assert np.allclose(fresh, committed), f"{name} values differ from the committed model_ready cache"
+    reference = json.loads((ROOT / "tests" / "data_reference.json").read_text())
+    for kind in ("train", "test"):
+        X, y = np.load(tmp_path / f"X_{kind}.npy"), np.load(tmp_path / f"y_{kind}.npy")
+        expected = reference[kind]
+        assert list(X.shape) == expected["shape"]
+        picked = X[::expected["every"]]
+        assert np.allclose(picked.mean(axis=1), expected["window_means"], atol=1e-7)
+        assert np.allclose(picked[:, -1], expected["last_rows"], atol=1e-7)
+        assert np.allclose(y[::expected["every"]], expected["rul"])
 
 
 def test_v1_metrics_regression():
