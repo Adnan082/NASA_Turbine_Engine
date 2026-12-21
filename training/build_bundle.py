@@ -2,12 +2,15 @@
 Select the RUL model, calibrate intervals and anomaly thresholds, tune the policy,
 and write the model bundle. Reads validation and calibration engines only.
 
-The selection rules below were written before any validation result was seen:
+The selection rules below were written before any validation result was seen, except the
+policy rule. That one first demanded at least 15 cycles of warning for every engine. A rehearsal
+on validation_policy showed that no setting met it, nor did the RUL-only rule itself, so on
+21 December 2026 the project owner approved using the test in section 7.3 instead.
   RUL model   lowest RMSE on validation_select
   Interval    lowest mean Winkler score on validation_policy
-  Policy      no engine warned with fewer than 15 cycles left on validation_policy, then the
-              least useful life wasted, then the fewest priority changes. If it does not beat
-              the RUL-only rule, with and without persistence, the RUL-only rule ships.
+  Policy      settings that beat the RUL-only rule on validation_policy, with and without the
+              same persistence (section 7.3), then the least useful life wasted, then the
+              fewest priority changes. If none beats it, the RUL-only rule ships.
 
 Usage: python training/build_bundle.py fleet-v3.0.0
 """
@@ -16,6 +19,7 @@ import json
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -31,7 +35,7 @@ from turbine.scoring import decide_all, evidence
 SEEDS = [0, 1, 2]
 ALPHA, FALSE_ALARM = 0.10, 0.05
 CUTOFF_SEED = 20261220
-MIN_LEAD = 15
+TUNING_WORKERS = 4
 LIMITS = {"max_repeats": 8, "min_history": 20}
 BANDS = [0, 30, 60, 100, 125]
 BAND_NAMES = ["0-30", "30-60", "60-100", "100-125"]
@@ -130,24 +134,32 @@ def replay(rows, settings):
     return backtest.engine_table(rows, [d["priority"] for d in decide_all(rows, settings)])
 
 
+def _keep(rows):
+    global _rows
+    _rows = rows
+
+
+def _try(settings):
+    return backtest.summarise(replay(_rows, settings))
+
+
 def tune_policy(rows):
-    tried = []
-    for values in itertools.product(*GRID.values()):
-        settings = {"kind": "v3", **dict(zip(GRID, values))}
-        tried.append((settings, backtest.summarise(replay(rows, settings))))
-    safe = [t for t in tried if t[1]["missed_warnings"] == 0 and t[1]["lead_min"] >= MIN_LEAD]
-    rul_only = backtest.summarise(replay(rows, policy.RUL_ONLY))
-    report = {"tried": len(tried), "safe": len(safe), "rul_only": rul_only}
-    if not safe:
-        return policy.RUL_ONLY, {**report, "outcome": "no safe setting, so the RUL-only rule ships"}
-    settings, best = min(safe, key=lambda t: (t[1]["useful_life_wasted_mean"],
-                                              t[1]["priority_changes_per_1000_cycles"]))
-    persistent = {**policy.RUL_ONLY, "rul_persistence": settings["rul_persistence"]}
-    with_persistence = backtest.summarise(replay(rows, persistent))
-    wins = backtest.beats(best, rul_only) and backtest.beats(best, with_persistence)
-    report |= {"best_v3": best, "best_v3_settings": settings, "rul_only_with_persistence": with_persistence,
-               "outcome": "v3 policy ships" if wins else "the RUL-only rule ships"}
-    return (settings if wins else policy.RUL_ONLY), report
+    grid = [{"kind": "v3", **dict(zip(GRID, values))} for values in itertools.product(*GRID.values())]
+    rul_only = [{**policy.RUL_ONLY, "rul_persistence": p} for p in GRID["rul_persistence"]]
+    with ProcessPoolExecutor(TUNING_WORKERS, initializer=_keep, initargs=(rows,)) as pool:
+        results = list(pool.map(_try, rul_only + grid, chunksize=20))
+    baselines = {tuple(s["rul_persistence"]): m for s, m in zip(rul_only, results)}
+    tried = list(zip(grid, results[len(rul_only):]))
+    plain = baselines[(1, 1)]
+    winners = [(s, m) for s, m in tried if backtest.beats(m, plain)
+               and backtest.beats(m, baselines[tuple(s["rul_persistence"])])]
+    report = {"tried": len(tried), "beat_the_rul_only_rule": len(winners), "rul_only": plain,
+              "rul_only_by_persistence": {f"{k} of {n}": m for (k, n), m in baselines.items()}}
+    if not winners:
+        return policy.RUL_ONLY, {**report, "outcome": "the RUL-only rule ships"}
+    settings, best = min(winners, key=lambda t: (t[1]["useful_life_wasted_mean"],
+                                                 t[1]["priority_changes_per_1000_cycles"]))
+    return settings, {**report, "best_v3": best, "best_v3_settings": settings, "outcome": "v3 policy ships"}
 
 
 def main():
