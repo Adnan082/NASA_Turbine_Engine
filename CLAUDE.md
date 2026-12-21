@@ -29,4 +29,11 @@ Python 3.11. These work in PowerShell and bash.
     python scripts/rebuild_results_v1_1.py      # rebuild dashboard/results_v1_1.json; no model or API call
     python scripts/replay_interim_policy.py     # write reports/v3/phase1_interim_policy.json
 
+    python training/build_bundle.py <new-id>    # select, calibrate, tune and write a v3 bundle (needs training/runs)
+    python training/evaluate_holdout.py --rehearse   # dry run on validation engines
+
+The holdout may be scored once only. Never edit backend/turbine/{features,models,policy,scoring,bundle}.py or
+models/v3 after `reports/v3/freeze.json` exists: that spends the holdout.
+Never add a Claude co-author line to commits.
+
 `python main.py` calls the paid Anthropic API and writes to `mlflow.db`. Ask before running it.

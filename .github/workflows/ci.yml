@@ -16,10 +16,10 @@ jobs:
           python-version: "3.11"
 
       - name: Install CPU-only PyTorch
-        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+        run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
 
       - name: Install requirements
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -c constraints.txt
 
       - name: Rebuild DATA/model_ready from committed data
         run: python scripts/prepare_data.py
