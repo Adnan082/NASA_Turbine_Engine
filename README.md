@@ -30,6 +30,9 @@
 
 ## Overview
 
+> **Simulated data.** Every engine here comes from NASA's C-MAPSS simulator. This is a research and
+> demonstration project, not for operational or flight use.
+
 TurbineAgent monitors a fleet of **707 turbofan engines** in real time across the 4 NASA C-MAPSS sub-datasets (FD001–FD004, spanning 6 operating conditions and 2 fault modes between them). Four specialised AI agents run in a streaming asyncio pipeline — detecting anomalies, predicting failure timelines, explaining sensor degradation with SHAP, and generating natural language maintenance reports via Claude Haiku. Results are visualised on a live Streamlit dashboard and exposed via a FastAPI REST API.
 
 ### Key Results
@@ -41,11 +44,25 @@ TurbineAgent monitors a fleet of **707 turbofan engines** in real time across th
 | Conformal prediction interval | **± 33.3 cycles** (90% target, 92.9% observed — see [Known limitations](#known-limitations)) |
 | Near-failure capture rate | **39.6%** |
 | Engines flagged anomalous | **26.9%** (190 / 707) |
-| Fleet classified CRITICAL | **10 engines** |
+| Fleet classified CRITICAL / HIGH | **10 / 93 engines** (interim policy 1.1.0; v1's rules gave 10 / 19) |
 
 The numbers above are v1 (the deployed dashboard model). A corrected v2 calibration and retrain does
 better on point-prediction accuracy and interval width — see
 [v2: calibration on held-out training engines](#v2-calibration-on-held-out-training-engines).
+
+### Decision policy 1.1.0
+
+v1 called an engine healthy whenever the anomaly detector was quiet, however low its predicted RUL. The
+interim policy fixes that, using the same v1 predictions:
+
+- A predicted RUL of 20 cycles or less is always at least HIGH.
+- Missing or invalid input gives `UNKNOWN`, shown as "needs review" and never as healthy. The models are
+  skipped.
+- 56 of the 707 engines have a low RUL but no anomaly. They are flagged `MODELS_DISAGREE` for review.
+
+`scripts/replay_interim_policy.py` checks this on 567 training engines and writes
+`reports/v3/phase1_interim_policy.json`. v1 was trained on those engines, so the figures check the code,
+not real-world performance. The plan for v3 is in [docs/V3_SPEC.md](docs/V3_SPEC.md).
 
 ---
 
@@ -69,7 +86,7 @@ Raw Sensor Stream  (707 engines × 50 cycles × 16 sensors)
          ▼
       Agent 4
   Rule-based Decision Engine
-  5-tier priority triage
+  5 priorities + UNKNOWN
          │
          ▼
       Agent 5
@@ -119,7 +136,7 @@ of a cross-paper comparison, which is easy to get wrong by comparing mismatched 
 |---|---|---|---|
 | **Agent 1** | LSTM Autoencoder | Anomaly detection via reconstruction error | Per-condition adaptive thresholds |
 | **Agent 2** | CNN-BiLSTM | RUL prediction + SHAP sensor importance | MAE 12.2 · RMSE 17.6 cycles |
-| **Agent 4** | Rule-based engine | 5-tier maintenance priority triage | CRITICAL / HIGH / MEDIUM / LOW / NONE |
+| **Agent 4** | Rule-based engine | Maintenance priority, policy 1.1.0 | CRITICAL / HIGH / MEDIUM / LOW / NONE, or UNKNOWN for unusable input |
 | **Agent 5** | Claude Haiku | Natural language reports + interactive chat | Anthropic API |
 
 ---
@@ -150,8 +167,11 @@ NASA_TURBOJET/
 ├── agents/
 │   ├── agent1_anomaly.py        # LSTM Autoencoder — anomaly detection
 │   ├── agent2_rul.py            # CNN-BiLSTM — RUL prediction
-│   ├── agent4_decision.py       # Rule-based decision engine
+│   ├── agent4_decision.py       # Decision policy 1.1.0 (rules as data)
 │   ├── agent5_orchestrator.py   # Claude Haiku LLM orchestrator + chat
+│   ├── chat_sessions.py         # Per-visitor chat history, bounded
+│   ├── input_checks.py          # Rejects missing data and unknown regimes
+│   ├── results_store.py         # Where current results are read and written
 │   ├── compute_shap.py          # Post-processing: SHAP sensor importance
 │   └── mapie.py                 # Post-processing: conformal prediction intervals
 ├── pipeline/
@@ -162,7 +182,8 @@ NASA_TURBOJET/
 │   └── events.py                # Event dataclasses
 ├── dashboard/
 │   ├── app.py                   # Streamlit dashboard (5 pages)
-│   └── live_results.json        # Written by main.py, read by dashboard
+│   ├── results_v1_1.json        # Current results: written by main.py, read by the API and dashboard
+│   └── live_results.json        # Frozen v1 snapshot, never written or served
 ├── models/
 │   ├── agent1_autoencoder.pt    # Trained LSTM Autoencoder (220 KB)
 │   └── agent2_rul_predictor.pt  # Trained CNN-BiLSTM (2.4 MB)
@@ -172,12 +193,20 @@ NASA_TURBOJET/
 │   ├── agent_1_anomaly_detection.ipynb
 │   └── Agent_2_RUL_prediction.ipynb
 ├── tests/
-│   └── test_agents.py           # pytest unit tests (4 tests)
+│   ├── test_agents.py           # 4 of the 12 original tests
+│   ├── test_data.py             # the other 8: data checks and v1 metric regression
+│   ├── test_policy.py           # Decision table and safety properties
+│   ├── test_pipeline.py         # Input checks and AI outages
+│   ├── test_chat.py             # Chat sessions, engine matching, API
+│   ├── test_dashboard.py        # Every dashboard page, run headlessly
+│   ├── test_results.py          # Results file and rebuild script
+│   └── test_protected_files.py  # v1 and v2 files are unchanged
 ├── docs/
-│   ├── architecture.drawio
+│   ├── V3_SPEC.md               # v3 engineering specification
+│   ├── architecture.draw.io
 │   └── architecture.png
 ├── screenshots/
-├── DATA/                        # gitignored — NASA C-MAPSS files
+├── DATA/                        # pre_processed_data/ is committed; raw/, processed/ and model_ready/ are not
 ├── main.py                      # Entry point — runs full pipeline
 ├── api.py                       # FastAPI REST API
 ├── Dockerfile
@@ -197,8 +226,8 @@ NASA C-MAPSS (Commercial Modular Aero-Propulsion System Simulation) — run-to-f
 | FD001 | 100 | 100 | 1 | 1 |
 | FD002 | 260 | 259 | 6 | 1 |
 | FD003 | 100 | 100 | 1 | 2 |
-| FD004 | 248 | 248 | 6 | 2 |
-| **Total** | **708** | **707** | — | — |
+| FD004 | 249 | 248 | 6 | 2 |
+| **Total** | **709** | **707** | — | — |
 
 **Preprocessing:** Dropped 6 constant sensors · KMeans condition clustering · MinMaxScaler per condition · Rolling mean on `s3` · RUL capped at 125 · Sliding windows: 50 cycles stride 1
 
@@ -263,7 +292,11 @@ what else changed to make this reproducible and where the numbers above come fro
 ## Running
 
 ```bash
-# 1. Run full pipeline (agents + SHAP + MAPIE + MLflow)
+# 1. Rebuild the current results from the saved v1 predictions (no model run, no API call)
+python scripts/rebuild_results_v1_1.py
+
+#    Or run the full pipeline (agents + SHAP + MAPIE + MLflow). With an API key set, this makes a
+#    paid Claude call for each CRITICAL and HIGH engine, about 103 in all.
 python main.py
 
 # 2. Launch dashboard (new terminal)
@@ -287,8 +320,16 @@ mlflow ui
 |---|---|---|
 | GET | `/fleet` | All 707 engines + priority summary |
 | GET | `/engine/{id}` | Single engine full details |
-| GET | `/urgent` | CRITICAL + HIGH engines sorted by RUL |
+| GET | `/urgent` | Engines needing attention, most urgent first |
 | POST | `/chat` | Claude AI chat — ask about any engine |
+
+`/urgent` also lists engines marked `UNKNOWN`, directly below CRITICAL.
+
+`/chat` returns a `session_id`. Send it back to continue that conversation; the server issues the IDs, and
+sessions are limited in length and expire after 30 idle minutes. Name an engine with the `engine_id` field,
+"engine 593" or "#593". Browser access is limited to `TURBINE_CORS_ORIGINS` (default
+`http://localhost:8501`). There is no login or rate limit yet, so **do not expose the API or dashboard
+publicly**.
 
 Interactive docs: `http://localhost:8000/docs`
 
@@ -300,7 +341,7 @@ Interactive docs: `http://localhost:8000/docs`
 |---|---|
 | **Live Stream** | Real-time engine feed, KPI cards, live charts |
 | **Fleet Overview** | Priority distribution, engines requiring attention |
-| **Engine Detail** | RUL gauge, ±33 cycle confidence interval, SHAP top sensors, maintenance directive |
+| **Engine Detail** | RUL gauge, ±33 cycle confidence interval, maintenance directive, review reasons. SHAP values are in the API and the AI Chat context, but are not shown here yet |
 | **RUL Analysis** | RUL histogram, scatter, fleet time series with confidence band |
 | **AI Chat** | Claude Haiku — ask about any engine or fleet status |
 
@@ -349,6 +390,11 @@ committed scripts (`scripts/evaluate_rul.py`, `scripts/evaluate_v2.py`) — see 
   deployed agent is unchanged**; this is a documented alternative, not a swap.
 
 **Still open (v1 behaviour, unchanged in the current default agents):**
+- **The anomaly threshold is shared across sub-datasets**, so v1's detector mostly misses FD003 faults. The
+  interim policy stops this from hiding a low RUL, but the threshold itself is fixed only in v3.
+- **Missing readings are caught at the model's input, not earlier.** `scripts/prepare_data.py` smooths T30
+  over ten cycles, which would hide a single missing T30 reading before the check sees it.
+- **Frozen sensors are not detected.** A stuck T50 or Ps30 can still hide damage.
 - **No validation set or early stopping for v1.** The Optuna search (15 trials, 10% subsample) minimised
   *training* loss with no held-out validation data, so the reported hyperparameters were picked without
   any check against overfitting. v2's retrain adds a validation split and early stopping for the RUL
