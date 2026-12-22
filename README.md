@@ -444,6 +444,48 @@ holdout is.
   does not mean failure is near.
 - All engines are simulated by C-MAPSS. Nothing here shows how v3 would perform on real engines.
 
+## v3.1: in-flight sensor-fault detector (N-CMAPSS DS02)
+
+C-MAPSS has one reading per flight. NASA's N-CMAPSS DS02 has one per second, from nine simulated engines
+flown through recorded flight conditions. The detector estimates each of the 14 measured sensors from the
+flight conditions and the other sensors, using three small networks trained on engines 2, 5, 16 and 18.
+Rules catch missing readings and readings frozen for 30 seconds. A finding names the sensor, the fault
+type and the second it was detected, or says "cannot tell". **It is not connected to the dashboard yet.**
+
+The DS02 file came from a public copy on Kaggle, because NASA's download link refuses requests. Its SHA-256
+matches independent copies on Figshare and Hugging Face. NASA's copy could not be checked. The data is not
+in this repository; set `NCMAPSS_FILE` to it.
+
+**Engine wear never changes during a flight.** In all 298 flights of the training engines, every wear
+parameter stayed exactly constant within the flight (`reports/v3/flight_wear_check.json`). The in-flight
+view therefore cannot show wear developing during a flight.
+
+**Results with synthetic faults** (one per flight, random sensor, type, size and start). The three test
+engines were scored once, after a freeze (`reports/v3/flight_test.json`). Three engines are case studies,
+not rates.
+
+| | Validation engines 10 and 20 | Test engines 11, 14 and 15 |
+|---|---|---|
+| Faults found | 89% of 296 | 82% of 404 |
+| Correct sensor named | 87% | 81% |
+| Faults blamed on the wrong sensor | 0 | 0 |
+| Clean flights with a false alarm | 3 of 148 (2.0%) | 12 of 202 (5.9%) |
+| Clean flights where a sensor was wrongly blamed | 0 | 1 (T50, called a spike) |
+
+On the test engines it found 90% of large faults (0.1 standard deviations of the sensor, about 5 degrees
+on T50) but only 53% of small ones (0.01, about 0.5 degrees). Noise faults were found least often, 53%.
+Drift took a median of about 5 minutes to detect.
+
+**What did not work or is still weak**
+
+- 7 of the 12 test false alarms came in the first minute of a flight, before the 60-second averages fill.
+  Each flight reports only its first finding, so these early alarms also hid 17 injected faults, including
+  5 missing readings. Fixing this needs a new, separately tested version.
+- The simulated sensors have no measurement noise. Real sensors do, so real detection would be worse.
+- The faults are synthetic and follow simple shapes. Real faults may look different.
+- The validation thresholds were set on the same two engines they were scored on.
+- No in-flight remaining-life model was built. The specification lists it as the first thing to cut.
+
 ## v2: calibration on held-out training engines
 
 v1's conformal calibration set was "the last 20% of `X_test`" — because of file order that's FD004 only,

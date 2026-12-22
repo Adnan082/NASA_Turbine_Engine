@@ -1,0 +1,281 @@
+{
+ "split": "test",
+ "engines": [
+  11,
+  14,
+  15
+ ],
+ "freeze": {
+  "date": "2026-12-22",
+  "commit": "5d963a3cc4121964e82cb37417d5ca0c54597464",
+  "reason": "v3.1 sensor-fault detector is final",
+  "plan": "Score test engines 11, 14 and 15 once with training/evaluate_flight.py --test. Three engines: report case studies, not rates.",
+  "files": {
+   "backend/turbine/flight_data.py": "cc7bb562ab20f71be1369d551fe779312017a3a462e77baf2c82ee48c4c00fe6",
+   "backend/turbine/flight_model.py": "fb204ac1bf2c0b406fa4409564419b62138151e46918b7adad02d6a5ba72a90e",
+   "backend/turbine/sensor_faults.py": "fc639915f1ad8f79852f0c9eb1cf33f7b24623e72bed634dc38abca521cf6b22",
+   "training/evaluate_flight.py": "6f768553b17d820eda5d744d9028fd4e37d7cf5be32bb5687b2844301610f66e",
+   "models/v3/flight-v3.1.0/detector.json": "0f21ce1a9adf5e9cbcd60e884f4cc7a33282c6a2ac5085b35ceadfc35a876b9b",
+   "models/v3/flight-v3.1.0/estimator_0.safetensors": "bbdb25c81b2ca2861285be99e696e958124d2ef1173719d51274ee898b4901ce",
+   "models/v3/flight-v3.1.0/estimator_1.safetensors": "21c9ef7177033a96d4584626f9eb31cbc22afdb3d7603f20ae4da498edbe3440",
+   "models/v3/flight-v3.1.0/estimator_2.safetensors": "5c3c14a454e63faa2b1b660d345e06fd738a88c87adb9e1f24f1037a1875a787"
+  },
+  "amendments": [
+   {
+    "date": "2026-12-22",
+    "file": "training/evaluate_flight.py",
+    "old_sha256": "8a0384eed1e4a92ec7774590edba2fc788d0607049000e5e5f5657ab7e9e2721",
+    "new_sha256": "6f768553b17d820eda5d744d9028fd4e37d7cf5be32bb5687b2844301610f66e",
+    "reason": "The first scoring of the test engines crashed before any result was computed: some test flights are shorter than 40 minutes, so the random fault start had no valid range. Flights over 40 minutes keep the same rule. The detector, its weights and thresholds are unchanged."
+   }
+  ]
+ },
+ "note": "Three engines: read these as case studies, not rates.",
+ "flights": 202,
+ "worn_flights": 126,
+ "false_alarms_per_flight": {
+  "all": 0.0594,
+  "healthy": 0.0526,
+  "worn": 0.0635
+ },
+ "false_alarm_findings": [
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 7178,
+   "confidence": 0.00963203437343807,
+   "method": "model",
+   "suspect": "P21"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 2,
+   "confidence": 0.010165592567841664,
+   "method": "model",
+   "suspect": "P24"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 9135,
+   "confidence": 0.10935219606757429,
+   "method": "model",
+   "suspect": "Nc"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 12402,
+   "confidence": 0.07233045658190729,
+   "method": "model",
+   "suspect": "Wf"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 13048,
+   "confidence": 0.1031831479812374,
+   "method": "model",
+   "suspect": "P15"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 0,
+   "confidence": 0.029472525477116318,
+   "method": "model",
+   "suspect": "T30"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 0,
+   "confidence": 0.07288943004558068,
+   "method": "model",
+   "suspect": "P50"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 0,
+   "confidence": 0.09245824816797887,
+   "method": "model",
+   "suspect": "P50"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 0,
+   "confidence": 0.0971206123827405,
+   "method": "model",
+   "suspect": "P50"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 0,
+   "confidence": 0.10798167275611315,
+   "method": "model",
+   "suspect": "P50"
+  },
+  {
+   "sensor": "cannot tell",
+   "type": "cannot tell",
+   "detected_at": 2,
+   "confidence": 0.05371657331720103,
+   "method": "model",
+   "suspect": "P50"
+  },
+  {
+   "sensor": "T50",
+   "type": "spike",
+   "detected_at": 4153,
+   "confidence": 0.8840260127899928,
+   "method": "model"
+  }
+ ],
+ "faults": {
+  "faults": 404,
+  "detected": 0.824,
+  "correct_sensor": 0.809,
+  "correct_type_when_sensor_correct": 0.957,
+  "cannot_tell": 0.018,
+  "alarm_before_the_fault": 17,
+  "median_delay_seconds": 1.0
+ },
+ "by_type": {
+  "bias": {
+   "faults": 57,
+   "detected": 0.789,
+   "correct_sensor": 0.772,
+   "correct_type_when_sensor_correct": 1.0,
+   "cannot_tell": 0.022,
+   "alarm_before_the_fault": 0,
+   "median_delay_seconds": 15.0
+  },
+  "drift": {
+   "faults": 69,
+   "detected": 0.87,
+   "correct_sensor": 0.841,
+   "correct_type_when_sensor_correct": 0.776,
+   "cannot_tell": 0.033,
+   "alarm_before_the_fault": 1,
+   "median_delay_seconds": 296.0
+  },
+  "spike": {
+   "faults": 58,
+   "detected": 0.776,
+   "correct_sensor": 0.759,
+   "correct_type_when_sensor_correct": 1.0,
+   "cannot_tell": 0.022,
+   "alarm_before_the_fault": 3,
+   "median_delay_seconds": 89.0
+  },
+  "noise": {
+   "faults": 60,
+   "detected": 0.533,
+   "correct_sensor": 0.5,
+   "correct_type_when_sensor_correct": 0.967,
+   "cannot_tell": 0.062,
+   "alarm_before_the_fault": 4,
+   "median_delay_seconds": 22.0
+  },
+  "frozen": {
+   "faults": 80,
+   "detected": 0.95,
+   "correct_sensor": 0.95,
+   "correct_type_when_sensor_correct": 1.0,
+   "cannot_tell": 0.0,
+   "alarm_before_the_fault": 4,
+   "median_delay_seconds": 0.0
+  },
+  "missing": {
+   "faults": 80,
+   "detected": 0.938,
+   "correct_sensor": 0.938,
+   "correct_type_when_sensor_correct": 1.0,
+   "cannot_tell": 0.0,
+   "alarm_before_the_fault": 5,
+   "median_delay_seconds": 0.0
+  }
+ },
+ "by_size": {
+  "0.01": {
+   "faults": 77,
+   "detected": 0.532,
+   "correct_sensor": 0.506,
+   "correct_type_when_sensor_correct": 0.846,
+   "cannot_tell": 0.049,
+   "alarm_before_the_fault": 2,
+   "median_delay_seconds": 279.0
+  },
+  "0.03": {
+   "faults": 94,
+   "detected": 0.798,
+   "correct_sensor": 0.787,
+   "correct_type_when_sensor_correct": 0.905,
+   "cannot_tell": 0.013,
+   "alarm_before_the_fault": 0,
+   "median_delay_seconds": 70.0
+  },
+  "0.1": {
+   "faults": 73,
+   "detected": 0.904,
+   "correct_sensor": 0.863,
+   "correct_type_when_sensor_correct": 0.984,
+   "cannot_tell": 0.045,
+   "alarm_before_the_fault": 6,
+   "median_delay_seconds": 30.5
+  }
+ },
+ "by_health": {
+  "healthy": {
+   "faults": 152,
+   "detected": 0.829,
+   "correct_sensor": 0.822,
+   "correct_type_when_sensor_correct": 0.952,
+   "cannot_tell": 0.008,
+   "alarm_before_the_fault": 6,
+   "median_delay_seconds": 0.0
+  },
+  "worn": {
+   "faults": 252,
+   "detected": 0.821,
+   "correct_sensor": 0.802,
+   "correct_type_when_sensor_correct": 0.96,
+   "cannot_tell": 0.024,
+   "alarm_before_the_fault": 11,
+   "median_delay_seconds": 2.0
+  }
+ },
+ "by_engine": {
+  "11": {
+   "faults": 118,
+   "detected": 0.864,
+   "correct_sensor": 0.839,
+   "correct_type_when_sensor_correct": 0.97,
+   "cannot_tell": 0.029,
+   "alarm_before_the_fault": 4,
+   "median_delay_seconds": 9.0
+  },
+  "14": {
+   "faults": 152,
+   "detected": 0.763,
+   "correct_sensor": 0.75,
+   "correct_type_when_sensor_correct": 0.93,
+   "cannot_tell": 0.017,
+   "alarm_before_the_fault": 10,
+   "median_delay_seconds": 0.5
+  },
+  "15": {
+   "faults": 134,
+   "detected": 0.858,
+   "correct_sensor": 0.851,
+   "correct_type_when_sensor_correct": 0.974,
+   "cannot_tell": 0.009,
+   "alarm_before_the_fault": 3,
+   "median_delay_seconds": 0.0
+  }
+ }
+}
