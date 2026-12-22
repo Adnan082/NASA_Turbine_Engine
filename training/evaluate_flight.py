@@ -66,10 +66,12 @@ def _clean(flight):
     x = readings[starts[flight]:starts[flight + 1]]
     residual = detector.residuals(x)
     stats = detector.statistics(residual)
-    rng = np.random.default_rng([SEED, flight])
-    at = int(rng.integers(600, len(x) - 600))
-    rows = x[at - 60:at + 60]
-    agreement = min(np.nanmean(np.minimum(detector.residuals(rows, also_hidden=(j,)), 1e3) ** 2) for j in range(14))
+    agreement = float("nan")
+    if not TEST:  # only used to calibrate, on validation flights, which are all longer than 20 minutes
+        rng = np.random.default_rng([SEED, flight])
+        at = int(rng.integers(600, len(x) - 600))
+        rows = x[at - 60:at + 60]
+        agreement = min(np.nanmean(np.minimum(detector.residuals(rows, also_hidden=(j,)), 1e3) ** 2) for j in range(14))
     found = detector.detect(x, residual) if detector.thresholds else None
     return {name: float(np.nanmax(v)) for name, v in stats.items()} | {"agreement": float(agreement), "finding": found}
 
@@ -80,7 +82,8 @@ def _faulty(task):
     rng = np.random.default_rng([SEED, flight, k, int(TEST)])
     sensor, kind = int(rng.integers(14)), str(rng.choice(KINDS))
     size = float(rng.choice(SIZES) * rng.choice([-1, 1]))
-    start = int(rng.integers(600, len(x) - 1800))
+    # Flights under 40 minutes have no room for the usual window, so their fault starts in the second quarter
+    start = int(rng.integers(600, len(x) - 1800) if len(x) > 2400 else rng.integers(len(x) // 4, len(x) // 2))
     found = detector.detect(inject(x, sensor, kind, start, size, detector.std[4:], rng))
     return {"flight": flight, "sensor": fd.SENSORS[sensor], "type": kind, "size": abs(size), "start": start,
             "finding": found}
