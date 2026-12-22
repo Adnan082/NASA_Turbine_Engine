@@ -4,7 +4,7 @@ Train the in-flight sensor estimator on a GPU: three sizes, then the best size w
 Learns from units 2, 5, 16 and 18, over their whole lives, so that wear counts as normal and only
 a sensor that disagrees with the others stands out. Scored on units 10 and 20.
 Needs flight_model.py and flight_data.npz. Writes flight_results.zip.
-Usage: python train_flight_gpu.py [--smoke]
+Usage: python train_flight_gpu.py [--smoke] [--data path/to/flight_data.npz]
 """
 import json
 import sys
@@ -29,7 +29,8 @@ fast = device.type == "cuda" and torch.cuda.is_bf16_supported()
 if fast:
     torch.backends.cuda.matmul.allow_tf32 = True
 
-raw = np.load("flight_data.npz")
+DATA = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else "flight_data.npz"
+raw = np.load(DATA)
 fit, val = raw["fit_readings"], raw["validation_readings"][::10][:VAL_ROWS]
 mean, std = fit.mean(axis=0, dtype=np.float64), fit.std(axis=0, dtype=np.float64)
 fit, val = (torch.from_numpy(((x - mean) / std).astype("float32")).to(device) for x in (fit, val))
@@ -106,6 +107,7 @@ if __name__ == "__main__":
                        "steps": STEPS, "batch": BATCH, "errors": errors, "history": history,
                        "smoke_test": SMOKE}, f, indent=1)
         files += [f"{name}.safetensors", f"{name}.json"]
+        print(f"Saved {name}", flush=True)
     with open("flight_trials.json", "w") as f:
         json.dump({"trials": trials, "device": str(device), "torch": torch.__version__,
                    "minutes": round((time.time() - started) / 60, 1)}, f, indent=1)
