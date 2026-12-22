@@ -1,0 +1,848 @@
+{
+ "note": "python training/flight_posthoc.py",
+ "status": "noise-free data (DS02)",
+ "validation": {
+  "engines": [
+   10,
+   20
+  ],
+  "flights": 148,
+  "false_alarms_per_flight": {
+   "all": {
+    "count": 3,
+    "of": 148,
+    "rate": 0.0203,
+    "low_95": 0.0042,
+    "high_95": 0.0581
+   },
+   "healthy_flights": {
+    "count": 1,
+    "of": 32,
+    "rate": 0.0312,
+    "low_95": 0.0008,
+    "high_95": 0.1622
+   },
+   "worn_flights": {
+    "count": 2,
+    "of": 116,
+    "rate": 0.0172,
+    "low_95": 0.0021,
+    "high_95": 0.0609
+   },
+   "chance_of_one_or_more_in_20_flights": {
+    "rate": 0.336,
+    "low_95": 0.081,
+    "high_95": 0.698
+   }
+  },
+  "faults": {
+   "detected": {
+    "count": 263,
+    "of": 296,
+    "rate": 0.8885,
+    "low_95": 0.847,
+    "high_95": 0.922
+   },
+   "correct_sensor": {
+    "count": 258,
+    "of": 296,
+    "rate": 0.8716,
+    "low_95": 0.8281,
+    "high_95": 0.9075
+   },
+   "cannot_tell_of_detected": {
+    "count": 5,
+    "of": 263,
+    "rate": 0.019,
+    "low_95": 0.0062,
+    "high_95": 0.0438
+   },
+   "wrong_sensor_of_detected": {
+    "count": 0,
+    "of": 263,
+    "rate": 0.0,
+    "low_95": 0.0,
+    "high_95": 0.0139
+   },
+   "wrong_sensor_of_named": {
+    "count": 0,
+    "of": 258,
+    "rate": 0.0,
+    "low_95": 0.0,
+    "high_95": 0.0142
+   }
+  },
+  "by_size": {
+   "0.01": {
+    "detected": {
+     "count": 34,
+     "of": 53,
+     "rate": 0.6415,
+     "low_95": 0.498,
+     "high_95": 0.7686
+    },
+    "correct_sensor": {
+     "count": 31,
+     "of": 53,
+     "rate": 0.5849,
+     "low_95": 0.4413,
+     "high_95": 0.7186
+    },
+    "cannot_tell_of_detected": {
+     "count": 3,
+     "of": 34,
+     "rate": 0.0882,
+     "low_95": 0.0186,
+     "high_95": 0.2368
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 34,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1028
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 31,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1122
+    }
+   },
+   "0.03": {
+    "detected": {
+     "count": 57,
+     "of": 69,
+     "rate": 0.8261,
+     "low_95": 0.7159,
+     "high_95": 0.9068
+    },
+    "correct_sensor": {
+     "count": 57,
+     "of": 69,
+     "rate": 0.8261,
+     "low_95": 0.7159,
+     "high_95": 0.9068
+    },
+    "cannot_tell_of_detected": {
+     "count": 0,
+     "of": 57,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0627
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 57,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0627
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 57,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0627
+    }
+   },
+   "0.1": {
+    "detected": {
+     "count": 65,
+     "of": 66,
+     "rate": 0.9848,
+     "low_95": 0.9184,
+     "high_95": 0.9996
+    },
+    "correct_sensor": {
+     "count": 63,
+     "of": 66,
+     "rate": 0.9545,
+     "low_95": 0.8729,
+     "high_95": 0.9905
+    },
+    "cannot_tell_of_detected": {
+     "count": 2,
+     "of": 65,
+     "rate": 0.0308,
+     "low_95": 0.0037,
+     "high_95": 0.1068
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 65,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0552
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 63,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0569
+    }
+   }
+  },
+  "by_type": {
+   "bias": {
+    "detected": {
+     "count": 48,
+     "of": 56,
+     "rate": 0.8571,
+     "low_95": 0.7378,
+     "high_95": 0.9362
+    },
+    "correct_sensor": {
+     "count": 46,
+     "of": 56,
+     "rate": 0.8214,
+     "low_95": 0.696,
+     "high_95": 0.9109
+    },
+    "cannot_tell_of_detected": {
+     "count": 2,
+     "of": 48,
+     "rate": 0.0417,
+     "low_95": 0.0051,
+     "high_95": 0.1425
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 48,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.074
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 46,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0771
+    }
+   },
+   "drift": {
+    "detected": {
+     "count": 50,
+     "of": 52,
+     "rate": 0.9615,
+     "low_95": 0.8679,
+     "high_95": 0.9953
+    },
+    "correct_sensor": {
+     "count": 49,
+     "of": 52,
+     "rate": 0.9423,
+     "low_95": 0.8405,
+     "high_95": 0.9879
+    },
+    "cannot_tell_of_detected": {
+     "count": 1,
+     "of": 50,
+     "rate": 0.02,
+     "low_95": 0.0005,
+     "high_95": 0.1065
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 50,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0711
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 49,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0725
+    }
+   },
+   "spike": {
+    "detected": {
+     "count": 30,
+     "of": 38,
+     "rate": 0.7895,
+     "low_95": 0.6268,
+     "high_95": 0.9045
+    },
+    "correct_sensor": {
+     "count": 29,
+     "of": 38,
+     "rate": 0.7632,
+     "low_95": 0.5976,
+     "high_95": 0.8856
+    },
+    "cannot_tell_of_detected": {
+     "count": 1,
+     "of": 30,
+     "rate": 0.0333,
+     "low_95": 0.0008,
+     "high_95": 0.1722
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 30,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1157
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 29,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1194
+    }
+   },
+   "noise": {
+    "detected": {
+     "count": 28,
+     "of": 42,
+     "rate": 0.6667,
+     "low_95": 0.5045,
+     "high_95": 0.8043
+    },
+    "correct_sensor": {
+     "count": 27,
+     "of": 42,
+     "rate": 0.6429,
+     "low_95": 0.4803,
+     "high_95": 0.7845
+    },
+    "cannot_tell_of_detected": {
+     "count": 1,
+     "of": 28,
+     "rate": 0.0357,
+     "low_95": 0.0009,
+     "high_95": 0.1835
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 28,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1234
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 27,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1277
+    }
+   },
+   "frozen": {
+    "detected": {
+     "count": 46,
+     "of": 47,
+     "rate": 0.9787,
+     "low_95": 0.8871,
+     "high_95": 0.9995
+    },
+    "correct_sensor": {
+     "count": 46,
+     "of": 47,
+     "rate": 0.9787,
+     "low_95": 0.8871,
+     "high_95": 0.9995
+    },
+    "cannot_tell_of_detected": {
+     "count": 0,
+     "of": 46,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0771
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 46,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0771
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 46,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0771
+    }
+   },
+   "missing": {
+    "detected": {
+     "count": 61,
+     "of": 61,
+     "rate": 1.0,
+     "low_95": 0.9413,
+     "high_95": 1.0
+    },
+    "correct_sensor": {
+     "count": 61,
+     "of": 61,
+     "rate": 1.0,
+     "low_95": 0.9413,
+     "high_95": 1.0
+    },
+    "cannot_tell_of_detected": {
+     "count": 0,
+     "of": 61,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0587
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 61,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0587
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 61,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0587
+    }
+   }
+  },
+  "warning": "Thresholds were set and scored on these same two engines; only the test result counts.",
+  "false_alarms_in_first_60_seconds": {
+   "count": 1,
+   "of": 3,
+   "cause": "start-up artefact: the trailing 60-second window holds too few readings (Amendment 2, F8)"
+  }
+ },
+ "test": {
+  "engines": [
+   11,
+   14,
+   15
+  ],
+  "flights": 202,
+  "false_alarms_per_flight": {
+   "all": {
+    "count": 12,
+    "of": 202,
+    "rate": 0.0594,
+    "low_95": 0.0311,
+    "high_95": 0.1015
+   },
+   "healthy_flights": {
+    "count": 4,
+    "of": 76,
+    "rate": 0.0526,
+    "low_95": 0.0145,
+    "high_95": 0.1293
+   },
+   "worn_flights": {
+    "count": 8,
+    "of": 126,
+    "rate": 0.0635,
+    "low_95": 0.0278,
+    "high_95": 0.1213
+   },
+   "chance_of_one_or_more_in_20_flights": {
+    "rate": 0.706,
+    "low_95": 0.468,
+    "high_95": 0.882
+   }
+  },
+  "faults": {
+   "detected": {
+    "count": 333,
+    "of": 404,
+    "rate": 0.8243,
+    "low_95": 0.7836,
+    "high_95": 0.8601
+   },
+   "correct_sensor": {
+    "count": 327,
+    "of": 404,
+    "rate": 0.8094,
+    "low_95": 0.7677,
+    "high_95": 0.8466
+   },
+   "cannot_tell_of_detected": {
+    "count": 6,
+    "of": 333,
+    "rate": 0.018,
+    "low_95": 0.0066,
+    "high_95": 0.0388
+   },
+   "wrong_sensor_of_detected": {
+    "count": 0,
+    "of": 333,
+    "rate": 0.0,
+    "low_95": 0.0,
+    "high_95": 0.011
+   },
+   "wrong_sensor_of_named": {
+    "count": 0,
+    "of": 327,
+    "rate": 0.0,
+    "low_95": 0.0,
+    "high_95": 0.0112
+   }
+  },
+  "by_size": {
+   "0.01": {
+    "detected": {
+     "count": 41,
+     "of": 77,
+     "rate": 0.5325,
+     "low_95": 0.4152,
+     "high_95": 0.6471
+    },
+    "correct_sensor": {
+     "count": 39,
+     "of": 77,
+     "rate": 0.5065,
+     "low_95": 0.39,
+     "high_95": 0.6224
+    },
+    "cannot_tell_of_detected": {
+     "count": 2,
+     "of": 41,
+     "rate": 0.0488,
+     "low_95": 0.006,
+     "high_95": 0.1653
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 41,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.086
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 39,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0903
+    }
+   },
+   "0.03": {
+    "detected": {
+     "count": 75,
+     "of": 94,
+     "rate": 0.7979,
+     "low_95": 0.7025,
+     "high_95": 0.8737
+    },
+    "correct_sensor": {
+     "count": 74,
+     "of": 94,
+     "rate": 0.7872,
+     "low_95": 0.6907,
+     "high_95": 0.8649
+    },
+    "cannot_tell_of_detected": {
+     "count": 1,
+     "of": 75,
+     "rate": 0.0133,
+     "low_95": 0.0003,
+     "high_95": 0.0721
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 75,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.048
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 74,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0486
+    }
+   },
+   "0.1": {
+    "detected": {
+     "count": 66,
+     "of": 73,
+     "rate": 0.9041,
+     "low_95": 0.8124,
+     "high_95": 0.9606
+    },
+    "correct_sensor": {
+     "count": 63,
+     "of": 73,
+     "rate": 0.863,
+     "low_95": 0.7625,
+     "high_95": 0.9323
+    },
+    "cannot_tell_of_detected": {
+     "count": 3,
+     "of": 66,
+     "rate": 0.0455,
+     "low_95": 0.0095,
+     "high_95": 0.1271
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 66,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0544
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 63,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0569
+    }
+   }
+  },
+  "by_type": {
+   "bias": {
+    "detected": {
+     "count": 45,
+     "of": 57,
+     "rate": 0.7895,
+     "low_95": 0.6611,
+     "high_95": 0.8862
+    },
+    "correct_sensor": {
+     "count": 44,
+     "of": 57,
+     "rate": 0.7719,
+     "low_95": 0.6416,
+     "high_95": 0.8726
+    },
+    "cannot_tell_of_detected": {
+     "count": 1,
+     "of": 45,
+     "rate": 0.0222,
+     "low_95": 0.0006,
+     "high_95": 0.1177
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 45,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0787
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 44,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0804
+    }
+   },
+   "drift": {
+    "detected": {
+     "count": 60,
+     "of": 69,
+     "rate": 0.8696,
+     "low_95": 0.7668,
+     "high_95": 0.9386
+    },
+    "correct_sensor": {
+     "count": 58,
+     "of": 69,
+     "rate": 0.8406,
+     "low_95": 0.7326,
+     "high_95": 0.9176
+    },
+    "cannot_tell_of_detected": {
+     "count": 2,
+     "of": 60,
+     "rate": 0.0333,
+     "low_95": 0.0041,
+     "high_95": 0.1153
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 60,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0596
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 58,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0616
+    }
+   },
+   "spike": {
+    "detected": {
+     "count": 45,
+     "of": 58,
+     "rate": 0.7759,
+     "low_95": 0.6473,
+     "high_95": 0.8749
+    },
+    "correct_sensor": {
+     "count": 44,
+     "of": 58,
+     "rate": 0.7586,
+     "low_95": 0.6283,
+     "high_95": 0.8613
+    },
+    "cannot_tell_of_detected": {
+     "count": 1,
+     "of": 45,
+     "rate": 0.0222,
+     "low_95": 0.0006,
+     "high_95": 0.1177
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 45,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0787
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 44,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0804
+    }
+   },
+   "noise": {
+    "detected": {
+     "count": 32,
+     "of": 60,
+     "rate": 0.5333,
+     "low_95": 0.4,
+     "high_95": 0.6633
+    },
+    "correct_sensor": {
+     "count": 30,
+     "of": 60,
+     "rate": 0.5,
+     "low_95": 0.3681,
+     "high_95": 0.6319
+    },
+    "cannot_tell_of_detected": {
+     "count": 2,
+     "of": 32,
+     "rate": 0.0625,
+     "low_95": 0.0077,
+     "high_95": 0.2081
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 32,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1089
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 30,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.1157
+    }
+   },
+   "frozen": {
+    "detected": {
+     "count": 76,
+     "of": 80,
+     "rate": 0.95,
+     "low_95": 0.8769,
+     "high_95": 0.9862
+    },
+    "correct_sensor": {
+     "count": 76,
+     "of": 80,
+     "rate": 0.95,
+     "low_95": 0.8769,
+     "high_95": 0.9862
+    },
+    "cannot_tell_of_detected": {
+     "count": 0,
+     "of": 76,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0474
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 76,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0474
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 76,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0474
+    }
+   },
+   "missing": {
+    "detected": {
+     "count": 75,
+     "of": 80,
+     "rate": 0.9375,
+     "low_95": 0.8601,
+     "high_95": 0.9794
+    },
+    "correct_sensor": {
+     "count": 75,
+     "of": 80,
+     "rate": 0.9375,
+     "low_95": 0.8601,
+     "high_95": 0.9794
+    },
+    "cannot_tell_of_detected": {
+     "count": 0,
+     "of": 75,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.048
+    },
+    "wrong_sensor_of_detected": {
+     "count": 0,
+     "of": 75,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.048
+    },
+    "wrong_sensor_of_named": {
+     "count": 0,
+     "of": 75,
+     "rate": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.048
+    }
+   }
+  },
+  "engine_bootstrap": {
+   "engines": 3,
+   "possible_resamples": 10,
+   "detected": {
+    "rate": 0.8243,
+    "low_95": 0.7632,
+    "high_95": 0.8644
+   },
+   "correct_sensor": {
+    "rate": 0.8094,
+    "low_95": 0.75,
+    "high_95": 0.8507
+   }
+  },
+  "false_alarms_in_first_60_seconds": {
+   "count": 7,
+   "of": 12,
+   "cause": "start-up artefact: the trailing 60-second window holds too few readings (Amendment 2, F8)"
+  }
+ }
+}

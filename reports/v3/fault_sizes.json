@@ -1,0 +1,378 @@
+{
+ "note": "Sizes from the frozen detector's scaling (mean and SD of each sensor over fit engines 2, 5, 16, 18 of DS02, every second of every flight, so the SD includes the change across the flight profile). % of reading uses the whole-flight mean, so it is larger at low-power points and smaller at high power. 65 dB noise sigma is 10^(-65/20) times the signal RMS; DS02 itself has no detectable noise, so these results are noise-free. No fault was rescored.",
+ "how_each_type_uses_the_size": {
+  "bias": "a step of the size",
+  "drift": "reaches the size after 10 minutes and keeps growing",
+  "spike": "five single-second spikes of 10 times the size",
+  "noise": "added noise with SD equal to the size",
+  "frozen": "size not used",
+  "missing": "size not used"
+ },
+ "percent_of_mean_reading_range": {
+  "0.01": {
+   "min": 0.0224,
+   "max": 0.2522
+  },
+  "0.03": {
+   "min": 0.0671,
+   "max": 0.7566
+  },
+  "0.1": {
+   "min": 0.2237,
+   "max": 2.5221
+  }
+ },
+ "published_range_for_comparison": "Smallest isolable biases in Kobayashi & Simon (NASA/TM-2004-213203): 1.6% to 6.7% of the maximum-power value",
+ "sensors": {
+  "T24": {
+   "mean_reading": 558.9404,
+   "spread_sd": 17.9911,
+   "estimator_error_in_sd": 0.00299,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.0322,
+     "in_65db_noise_sigma": 0.57,
+     "in_estimator_error_sigma": 3.3
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.0966,
+     "in_65db_noise_sigma": 1.72,
+     "in_estimator_error_sigma": 10.0
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 0.3219,
+     "in_65db_noise_sigma": 5.72,
+     "in_estimator_error_sigma": 33.4
+    }
+   }
+  },
+  "T30": {
+   "mean_reading": 1319.143,
+   "spread_sd": 55.3367,
+   "estimator_error_in_sd": 0.00283,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.0419,
+     "in_65db_noise_sigma": 0.75,
+     "in_estimator_error_sigma": 3.5
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.1258,
+     "in_65db_noise_sigma": 2.24,
+     "in_estimator_error_sigma": 10.6
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 0.4195,
+     "in_65db_noise_sigma": 7.45,
+     "in_estimator_error_sigma": 35.3
+    }
+   }
+  },
+  "T48": {
+   "mean_reading": 1642.8848,
+   "spread_sd": 98.0883,
+   "estimator_error_in_sd": 0.00597,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.0597,
+     "in_65db_noise_sigma": 1.06,
+     "in_estimator_error_sigma": 1.7
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.1791,
+     "in_65db_noise_sigma": 3.18,
+     "in_estimator_error_sigma": 5.0
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 0.597,
+     "in_65db_noise_sigma": 10.6,
+     "in_estimator_error_sigma": 16.7
+    }
+   }
+  },
+  "T50": {
+   "mean_reading": 1105.6272,
+   "spread_sd": 51.6829,
+   "estimator_error_in_sd": 0.01735,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.0467,
+     "in_65db_noise_sigma": 0.83,
+     "in_estimator_error_sigma": 0.6
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.1402,
+     "in_65db_noise_sigma": 2.49,
+     "in_estimator_error_sigma": 1.7
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 0.4675,
+     "in_65db_noise_sigma": 8.3,
+     "in_estimator_error_sigma": 5.8
+    }
+   }
+  },
+  "P15": {
+   "mean_reading": 10.7994,
+   "spread_sd": 2.1516,
+   "estimator_error_in_sd": 0.00059,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.1992,
+     "in_65db_noise_sigma": 3.47,
+     "in_estimator_error_sigma": 17.1
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.5977,
+     "in_65db_noise_sigma": 10.42,
+     "in_estimator_error_sigma": 51.2
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 1.9924,
+     "in_65db_noise_sigma": 34.75,
+     "in_estimator_error_sigma": 170.6
+    }
+   }
+  },
+  "P2": {
+   "mean_reading": 8.2211,
+   "spread_sd": 1.7709,
+   "estimator_error_in_sd": 0.00064,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.2154,
+     "in_65db_noise_sigma": 3.74,
+     "in_estimator_error_sigma": 15.7
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.6462,
+     "in_65db_noise_sigma": 11.23,
+     "in_estimator_error_sigma": 47.0
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 2.1541,
+     "in_65db_noise_sigma": 37.45,
+     "in_estimator_error_sigma": 156.8
+    }
+   }
+  },
+  "P21": {
+   "mean_reading": 10.9638,
+   "spread_sd": 2.1844,
+   "estimator_error_in_sd": 0.00057,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.1992,
+     "in_65db_noise_sigma": 3.47,
+     "in_estimator_error_sigma": 17.5
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.5977,
+     "in_65db_noise_sigma": 10.42,
+     "in_estimator_error_sigma": 52.4
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 1.9924,
+     "in_65db_noise_sigma": 34.75,
+     "in_estimator_error_sigma": 174.5
+    }
+   }
+  },
+  "P24": {
+   "mean_reading": 13.5702,
+   "spread_sd": 2.6244,
+   "estimator_error_in_sd": 0.00098,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.1934,
+     "in_65db_noise_sigma": 3.38,
+     "in_estimator_error_sigma": 10.2
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.5802,
+     "in_65db_noise_sigma": 10.13,
+     "in_estimator_error_sigma": 30.7
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 1.9339,
+     "in_65db_noise_sigma": 33.76,
+     "in_estimator_error_sigma": 102.5
+    }
+   }
+  },
+  "Ps30": {
+   "mean_reading": 207.8434,
+   "spread_sd": 43.8696,
+   "estimator_error_in_sd": 0.00071,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.2111,
+     "in_65db_noise_sigma": 3.67,
+     "in_estimator_error_sigma": 14.0
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.6332,
+     "in_65db_noise_sigma": 11.02,
+     "in_estimator_error_sigma": 42.1
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 2.1107,
+     "in_65db_noise_sigma": 36.73,
+     "in_estimator_error_sigma": 140.3
+    }
+   }
+  },
+  "P40": {
+   "mean_reading": 211.3911,
+   "spread_sd": 44.5168,
+   "estimator_error_in_sd": 0.00069,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.2106,
+     "in_65db_noise_sigma": 3.66,
+     "in_estimator_error_sigma": 14.6
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.6318,
+     "in_65db_noise_sigma": 10.99,
+     "in_estimator_error_sigma": 43.7
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 2.1059,
+     "in_65db_noise_sigma": 36.65,
+     "in_estimator_error_sigma": 145.5
+    }
+   }
+  },
+  "P50": {
+   "mean_reading": 8.0062,
+   "spread_sd": 1.9047,
+   "estimator_error_in_sd": 0.00161,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.2379,
+     "in_65db_noise_sigma": 4.12,
+     "in_estimator_error_sigma": 6.2
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.7137,
+     "in_65db_noise_sigma": 12.35,
+     "in_estimator_error_sigma": 18.7
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 2.379,
+     "in_65db_noise_sigma": 41.16,
+     "in_estimator_error_sigma": 62.3
+    }
+   }
+  },
+  "Nf": {
+   "mean_reading": 2014.8921,
+   "spread_sd": 137.7538,
+   "estimator_error_in_sd": 0.00242,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.0684,
+     "in_65db_noise_sigma": 1.21,
+     "in_estimator_error_sigma": 4.1
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.2051,
+     "in_65db_noise_sigma": 3.64,
+     "in_estimator_error_sigma": 12.4
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 0.6837,
+     "in_65db_noise_sigma": 12.13,
+     "in_estimator_error_sigma": 41.3
+    }
+   }
+  },
+  "Nc": {
+   "mean_reading": 8203.9449,
+   "spread_sd": 183.499,
+   "estimator_error_in_sd": 0.00193,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.0224,
+     "in_65db_noise_sigma": 0.4,
+     "in_estimator_error_sigma": 5.2
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.0671,
+     "in_65db_noise_sigma": 1.19,
+     "in_estimator_error_sigma": 15.6
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 0.2237,
+     "in_65db_noise_sigma": 3.98,
+     "in_estimator_error_sigma": 51.9
+    }
+   }
+  },
+  "Wf": {
+   "mean_reading": 2.2473,
+   "spread_sd": 0.5668,
+   "estimator_error_in_sd": 0.00151,
+   "sizes": {
+    "0.01": {
+     "in_spread_sd": 0.01,
+     "percent_of_mean_reading": 0.2522,
+     "in_65db_noise_sigma": 4.35,
+     "in_estimator_error_sigma": 6.6
+    },
+    "0.03": {
+     "in_spread_sd": 0.03,
+     "percent_of_mean_reading": 0.7566,
+     "in_65db_noise_sigma": 13.05,
+     "in_estimator_error_sigma": 19.9
+    },
+    "0.1": {
+     "in_spread_sd": 0.1,
+     "percent_of_mean_reading": 2.5221,
+     "in_65db_noise_sigma": 43.49,
+     "in_estimator_error_sigma": 66.4
+    }
+   }
+  }
+ }
+}
