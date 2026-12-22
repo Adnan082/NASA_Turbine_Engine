@@ -97,7 +97,12 @@ def main():
     out = {"method": " ".join(__doc__.split("\n\n")[2:4]).replace("\n", " "),"development_rows_only": True, "files": {}}
     for path in files:
         print(f"{path.name}...", flush=True)
-        result = audit(path)
+        try:
+            result = audit(path)
+        except OSError as e:  # a damaged copy is recorded, not skipped silently
+            out["files"][path.stem] = {"file": path.name, "bytes": path.stat().st_size, "unreadable": str(e)}
+            print(f"  unreadable: {e}", flush=True)
+            continue
         result["verdict"] = verdict([v["ratio_to_65_db"] for v in result["sensors"].values()])
         out["files"][path.stem] = result
         print(f"  {result['verdict']}; ratios {min(v['ratio_to_65_db'] for v in result['sensors'].values()):.3f}"
