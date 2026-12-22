@@ -105,7 +105,10 @@ def inject(readings, sensor, kind, start, amount, rng):
 
 
 def alarms_per_flight_hour(alarms, seconds):
-    """False alarms per flight hour, from one alarm flag and one length in seconds per clean flight."""
+    """
+    False-alarm episodes per engine flight hour, from one flag and one length in seconds per fault-free flight.
+    Alarms within one flight count as one episode (docs/paper_protocol.md, section 5).
+    """
     return float(np.sum(alarms) / (np.sum(seconds) / 3600))
 
 

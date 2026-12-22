@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft for the owner's approval, 22 December 2026. Fixed before any sealed data is opened (R18) |
+| **Status** | Revised 22 December 2026 after the external review of Steps A and B (section 10). Fixed before any sealed data is opened (R18). Awaiting the owner's approval |
 | **Governs** | Amendment 2 Steps C and D (`docs/V3_SPEC_AMENDMENT_2.md`) |
 | **Code** | `backend/turbine/fault_protocol.py` (noise, faults, false-alarm budget), `training/check_noise.py` (noise audit) |
 | **Data** | Simulated (NASA N-CMAPSS and, for one external check, the Zenodo AGTF30 set). Not for flight use |
@@ -31,12 +31,19 @@ estimated white-noise sigma over the sigma 65 dB would give; it is an upper limi
 | DS06 | LPC and HPC | 6 | 1,183 | 0.02-0.38 | **Development**; its test units sealed |
 | DS04 | Fan | 6 | 1,772 | 1.01-1.49 (**noisy**) | **Sealed**, whole file: unseen fan wear, the one file with noise |
 | DS07 | LPT only | 6 | 1,208 | 0.02-0.38 | **Sealed**, whole file: LPT wear on its own |
-| DS08a | All ten health parameters | 9 | 1,357 | 0.02-0.39 | **Sealed** (proposed), whole file: wear in every component |
-| DS08c | All ten health parameters | 6 | 1,194 | 0.03-0.43 | **Sealed** (proposed), whole file |
-| DS08d | Not known | - | - | - | **Unusable**: the Kaggle copy is truncated by 32 bytes and will not open |
+| DS08a | All ten health parameters | 9 | 1,357 | 0.02-0.39 | **Sealed**, whole file: wear in every component |
+| DS08c | All ten health parameters | 6 | 1,194 | 0.03-0.43 | **Sealed**, whole file |
+| DS08d | Not known | - | - | - | **Left out**: the Kaggle copy is truncated by 32 bytes and will not open |
 
 Development has 33 engines and about 6,800 flight hours, all noise-free. Only DS04 carries noise; noise in
 every other experiment is added by `fault_protocol.add_noise`.
+
+**Checksums.** The SHA-256 of every readable file, sealed ones included, was recorded in
+`reports/v3/noise_audit.json` before any sealed data was used for anything. The final-test script checks them
+and refuses a file whose hash differs.
+
+**DS04 tests two things at once:** its own noise and fan wear, which no development file contains. It is scored
+at its native noise and again with 1x noise added, and reported as "unseen fan wear", not as a pure noise test.
 
 Rules:
 
@@ -44,10 +51,17 @@ Rules:
   parameters `T`, virtual sensors `X_v`, RUL `Y`, health state, unit, cycle or flight class. The loader refuses them.
 - **Labels for scoring only:** unit and cycle for grouping; health state (`hs`) to pick healthy training
   flights and to score confusion with wear; health parameters only to describe each file's fault modes.
+- **Residual model:** trained on healthy flights only (`hs` = 1), chosen by the label, never using it as an
+  input. This fixes F13 (the v3.1 estimator learned from worn flights) and keeps wear visible to the
+  remaining-life link.
 - **Split by engine.** Every synthetic copy of a flight stays with its engine.
-- **Development engines** are split into fit, calibration and validation engines by a fixed seed, with every
-  development file represented in each part. Thresholds are set on calibration engines and measured on
-  validation engines, never on the same engines (F6).
+- **Development engines: 5-fold cross-validation grouped by engine and stratified by file** (no fixed split;
+  33 engines are too few). Seed 20261223.
+    - *Cross-fitting:* every engine's residuals come from a model that never saw that engine.
+    - *Thresholds:* set on out-of-fold residuals of fault-free flights, never on the engines they are measured on (F6).
+    - *Model selection:* leave one development file out at a time, so each choice is tested on a wear type it
+      did not train on.
+    - *Final model:* retrained on all 33 engines, keeping the out-of-fold thresholds.
 - **Sealed** files and units are opened once, after the freeze in Step D, by a script that refuses to run twice.
 - **Spent:** DS02 test units 11, 14 and 15 (used for `flight-v3.1.0`). They may only rescore unchanged frozen
   models, logged as a post-freeze baseline run (R17).
@@ -96,11 +110,19 @@ in the scripts.
 
 ## 5. Detector settings
 
-- **Warm-up:** no model decision in the first 60 seconds of a recording (the trailing window); the missing and
-  frozen rules apply from the first second (F8).
-- **False-alarm budget:** thresholds are set on calibration engines' clean flights so that false alarms stay
-  within **1 per 100 flight hours**, split equally between the detector's three statistics. Results are also
-  reported at 1 per 1,000 and 1 per 10 flight hours, as a curve.
+- **Warm-up: on for every new detector**; off only to reproduce v3.1. No model decision until the trailing
+  window is full; the missing and frozen rules apply from the first second (F8). Length chosen on development
+  data from 60, 120 and 300 seconds, by the lowest out-of-fold false-alarm rate at equal detection.
+- **What is counted:** alarm *episodes*. Alarms within one flight are merged into one episode. Rates are per
+  **engine flight hour**, never per fleet.
+- **False-alarm budget: 1 episode per 100 engine flight hours** (the primary point), split equally between
+  the detector's three statistics. 1 per 10 and 1 per 1,000 are reported as a curve with wide intervals: about
+  6,800 development hours give only about 7 calibration events at 1 per 1,000, so that threshold is unstable.
+  Operational monitoring would need a stricter budget than any public dataset can calibrate; no industry
+  figure is quoted.
+- **Thresholds are calibrated on all fault-free flights, worn ones included,** at each noise level. False-alarm
+  rates on healthy and worn flights are reported separately; the worn rate is the main measure of confusion
+  with wear.
 - Every threshold, the estimator and its size are chosen on development engines only.
 
 ## 6. Baselines
@@ -112,14 +134,18 @@ All run on the same flights, noise and faults, at the same false-alarm budget:
 2. **Autoencoder** with the same inputs, residual per sensor.
 3. **Per-sensor regression:** each sensor estimated from the flight conditions only.
 4. **CUSUM** on the healthy-baseline residuals, one per sensor.
-5. **Kalman-filter bank:** no engine model exists for N-CMAPSS. Proposed substitute: a bank of linear
-   leave-one-sensor-out regressions. **Owner to confirm** (open question 2).
+5. **Linear leave-one-sensor-out bank (analytical redundancy).** Kobayashi & Simon's Kalman-filter bank
+   needs an engine model, which N-CMAPSS does not provide; the paper says so and cites it as the model-based
+   method that could not be reproduced. It is never called a Kalman bank.
+
+**Equal tuning budget:** each baseline gets the same tuning effort as the detector (the same cross-validation,
+the same number of settings tried, the same false-alarm calibration).
 
 ## 7. Measures
 
 Each at the fixed false-alarm budget, by noise level, fault type and size:
 
-- **False alarms per flight hour** on clean flights, healthy and worn separately.
+- **False-alarm episodes per engine flight hour** on fault-free flights, healthy and worn separately.
 - **Detection rate** and **median detection delay** (seconds).
 - **Isolation:** correct sensor, wrong sensor and "cannot tell", and an accuracy-against-coverage curve made
   by varying the confidence needed to name a sensor.
@@ -131,7 +157,21 @@ Each at the fixed false-alarm budget, by noise level, fault type and size:
   sensor, type, size, start, finding), so any interval can be recomputed without rescoring. The v3.1 scoring kept
   only totals, which forced flight-level intervals in Step A.
 
-## 8. Final test and what may be claimed
+## 8. Primary result
+
+Fixed now, so no metric is picked after the results are seen:
+
+> **Detection rate at 1 alarm episode per 100 engine flight hours, at 1x noise, over the whole fault grid,
+> against the best baseline, paired by flight, with an engine-clustered bootstrap 95% interval.**
+
+Everything else is secondary and is labelled so.
+
+**Remaining-life question carried over from C-MAPSS** (where no fresh engines are left): "wasted life at a
+fixed number of missed warnings, paired by engine", measured once on the sealed test units in Step D. On
+C-MAPSS it stays a pointer: at equal wasted life v3 missed fewer engines than v2, but the interval only just
+excludes zero at 17 cycles and includes it at 16 (`reports/v3/posthoc_paired.json`).
+
+## 9. Final test and what may be claimed
 
 - After the freeze, one run on the sealed files with the frozen detector and baselines, logged in
   `reports/v3/evaluation_log.csv`. Results are reported whether better or worse.
@@ -139,14 +179,19 @@ Each at the fixed false-alarm budget, by noise level, fault type and size:
 - **"Better than a baseline"** needs a paired engine-bootstrap interval of the difference that excludes zero.
 - **Wrong-sensor rate** is always given with its upper 95% limit and the "cannot tell" rate beside it.
 - No first-of-its-kind claim before the literature check in Amendment 2, section 5.1.
+- **A bug found after a sealed file is opened** is fixed and logged, and both the old and the fixed results
+  are reported, as was done for v3.1.
 - Results on noise-free data are labelled "noise-free"; nothing is claimed about real aircraft.
 
-## 9. Open questions for the owner
+## 10. Decisions taken
 
-1. The false-alarm budget of 1 per 100 flight hours.
-2. The Kalman-filter-bank substitute.
-3. Sealing DS08a and DS08c as a third final test (wear in every component), rather than using them for development.
-4. DS08d: find an intact copy (Figshare or Hugging Face) or leave it out.
+Adopted on 22 December 2026 from the external review of Steps A and B, which the owner passed on for action:
+
+1. False-alarm budget: 1 episode per 100 engine flight hours; curve at 1 per 10 and 1 per 1,000.
+2. The Kalman-filter bank is replaced by the linear leave-one-sensor-out bank, named honestly.
+3. DS08a and DS08c are sealed as a third final test (wear in every component, 15 engines).
+4. DS08d is left out unless an intact copy matches on two independent sources.
+5. Order: Step C, then Step D's freeze and one-time run, then Step E; the paper is written last.
 
 ## Changes
 
