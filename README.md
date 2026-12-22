@@ -430,10 +430,12 @@ Missed means no warning 10 or more cycles before failure. Brackets are engine-le
 and v2 wastes 1.6 cycles less than v3 (0.8–2.5). Zero misses in 81 engines still allows a true miss rate up
 to 3.6% (one-sided 95%). v2's scaling and thresholds used some holdout engines, which may flatter it.
 
-Sweeping the trigger from 5 to 40 cycles gives a fairer picture than one point
-([decision_curves.png](reports/v3/decision_curves.png)). v3 reaches zero misses at a trigger of 15, wasting
-16.3 cycles on average; v2 needs a trigger of 20 (20.1 cycles) and the v1 recipe also 20 (22.7). This is
-read off spent engines, so it is descriptive only: no trigger was chosen from it.
+v3 is more accurate than v2 when the two are paired on the same engines: its RMSE is 0.87 lower on the
+holdout (0.11 to 1.66) and 1.53 lower on the 707 test engines (0.78 to 2.33). Sweeping the trigger from 5 to
+40 cycles ([decision_curves.png](reports/v3/decision_curves.png)) and comparing at equal wasted life, v3 misses
+fewer engines: at 17 cycles wasted, 0 against 3.4 for v2, a difference whose interval (−7.0 to −0.03) only just
+excludes zero, and includes it at 16 cycles. This is read off spent engines and nothing was chosen from it, so
+it is a pointer, not a result (`reports/v3/posthoc_paired.json`).
 
 The RMSE above averages every cycle, and half of them have a label capped at 125, so it cannot be compared
 with published C-MAPSS results. On cycles with at most 125 true cycles left, v3's RMSE is 12.79 (v2 13.55,

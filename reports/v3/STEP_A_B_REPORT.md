@@ -164,3 +164,32 @@ Method: white-noise sigma within flights from the second difference (robust SD /
    properly, and if so on what data, since the C-MAPSS holdout is spent?
 5. With 33 development engines, how should fit, calibration and validation engines be split?
 6. Anything in the protocol that should change before Step C, while no sealed data has been opened?
+
+## 7. After the review (22 December 2026)
+
+The external review's recommendations were applied before any sealed file was opened.
+
+**Paired comparisons** (`training/posthoc_paired.py`, a logged post-freeze run; v2 and v1 rescored on the 707
+test engines reproduced their published RMSE exactly):
+
+| Paired difference, v3 minus v2 | Value (95% interval) |
+|---|---|
+| Holdout RMSE | -0.87 (-1.66 to -0.11) |
+| 707 test engines, last-cycle RMSE | -1.53 (-2.33 to -0.78) |
+| Missed warnings at 16 cycles wasted | -2.95 (-7.2 to 0.9) |
+| Missed warnings at 17 cycles wasted | -3.42 (-7.0 to -0.03) |
+| Missed warnings at 18 cycles wasted | -3.0 (-6.0 to 0.0) |
+
+v3 is reliably more accurate. Fewer misses at equal wasted life is suggestive only.
+
+**Protocol revised** (`docs/paper_protocol.md`): thresholds calibrated on all fault-free flights, worn ones
+included; residual model trained on healthy flights only; warm-up on for every new detector (60, 120 or 300 s,
+chosen on development data); alarm episodes per engine flight hour; 5-fold cross-validation grouped by engine and
+stratified by file, with leave-one-file-out model selection; DS04 scored at native noise and with 1x noise added,
+reported as unseen fan wear; one primary result fixed in advance; equal tuning budget for baselines; the
+regression bank named as analytical redundancy, not a Kalman bank; a rule for bugs found after opening; the
+remaining-life question carried to N-CMAPSS as "wasted life at a fixed miss count, paired by engine". Checksums
+of every sealed file were already recorded by the noise audit.
+
+**Decisions taken:** budget 1 episode per 100 engine flight hours; DS08a and DS08c sealed; DS08d left out; order
+Step C, then D, then E. **Still open:** removing `mlflow.db` from tracking (the owner's call).
