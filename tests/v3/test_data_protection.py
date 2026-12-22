@@ -75,13 +75,15 @@ def test_demonstration_engines_must_be_asked_for():
 
 def test_only_the_loader_reads_engine_files():
     """A direct read would bypass the lock."""
-    allowed = {"data.py", "evaluate_holdout.py"}  # the latter reuses v2's original scaling, after the freeze
+    # The two scripts reuse v2's original scaling and test arrays, only after the freeze check
+    allowed = {"data.py", "evaluate_holdout.py", "posthoc_paired.py"}
     for folder in ("backend", "training"):
         for path in (ROOT / folder).rglob("*.py"):
             text = path.read_text(encoding="utf-8")
             if path.name not in allowed:
                 assert "read_parquet" not in text and "model_ready" not in text and "prepare_data" not in text, path
-    assert "freeze.verify()" in (ROOT / "training" / "evaluate_holdout.py").read_text(encoding="utf-8")
+    for script in ("evaluate_holdout.py", "posthoc_paired.py"):
+        assert "freeze.verify()" in (ROOT / "training" / script).read_text(encoding="utf-8")
 
 
 # ── A7: leakage ────────────────────────────────────────────────
