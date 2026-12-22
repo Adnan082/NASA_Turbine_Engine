@@ -512,7 +512,9 @@ N-CMAPSS DS04 they would be 0.4 to 43 noise sigma, but DS02 has no noise.
   flight phase: N-CMAPSS starts above 10,000 ft, and the detector decides before its 60-second window has
   filled. Each flight reports only its first finding, so 17 injected faults on the test engines were preceded
   by an earlier alarm and counted as missed. Fixing this needs a new, separately tested version.
-- DS02, the file the detector was built and tested on, has no detectable measurement noise (DS04 has the documented 65 dB). Real sensors are noisier still, so real detection would be worse.
+- DS02, the file the detector was built and tested on, has no detectable measurement noise. Of the nine readable
+  N-CMAPSS files only DS04 carries the documented 65 dB noise (`reports/v3/noise_audit.json`, from
+  `training/check_noise.py`). Real sensors are noisier still, so real detection would be worse.
 - The faults are synthetic and follow simple shapes. Real faults may look different.
 - No in-flight remaining-life model was built. The specification lists it as the first thing to cut.
 

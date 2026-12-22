@@ -5,7 +5,8 @@ The full specification is [docs/V3_SPEC.md](docs/V3_SPEC.md), changed by
 and this file at the start of every step and after any context reset. If they conflict with the code or
 data, stop and report it.
 
-**Current step: A of Amendment 2 (correct the record), approved 22 December 2026. No training, no sealed data. Stop after it and report. Steps B onwards need approval.**
+**Current step: B of Amendment 2 is finished (22 December 2026); Step C needs approval. Follow [docs/paper_protocol.md](docs/paper_protocol.md) for all new sensor-fault work.**
+All ten N-CMAPSS files are in `NCMAPSS_DIR` (default C:/Data/N-CMAPSS), outside the repository. Read only their development rows; DS04, DS07, DS08a, DS08c and every test unit are sealed until the Step D freeze. `backend/turbine/sensor_faults.py` changed after the v3.1 freeze, so the DS02 test split stays locked for good.
 N-CMAPSS test engines 11, 14 and 15 were scored once, for `flight-v3.1.0`. Never tune on them or score them again. Set `NCMAPSS_FILE` to the DS02 file, which is kept outside the repository.
 Working branch: `feat/v3`, pushed at the freeze (`8e3670b`). Later commits are local. Ask before pushing again.
 
