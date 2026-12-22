@@ -1,0 +1,226 @@
+{
+ "note": "Post-freeze baseline run on spent engines; nothing was chosen from it (Amendment 2, R17).",
+ "bundle_id": "fleet-v3.1.0",
+ "split": "holdout (81 engines)",
+ "seed": 20261222,
+ "resamples": 2000,
+ "method": "engine-level bootstrap, percentile 95% intervals",
+ "holdout": {
+  "v3": {
+   "engines": 81,
+   "rmse_all_windows": {
+    "value": 11.3173,
+    "low_95": 10.0231,
+    "high_95": 12.7655
+   },
+   "rmse_by_band": {
+    "0-30": {
+     "value": 4.3735,
+     "low_95": 3.8948,
+     "high_95": 4.9059
+    },
+    "30-60": {
+     "value": 10.4132,
+     "low_95": 8.9567,
+     "high_95": 11.7795
+    },
+    "60-100": {
+     "value": 16.6262,
+     "low_95": 14.9618,
+     "high_95": 18.1768
+    },
+    "100-125": {
+     "value": 10.7253,
+     "low_95": 8.8256,
+     "high_95": 12.9391
+    }
+   },
+   "rul_only_rule": {
+    "missed_rate": {
+     "value": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0
+    },
+    "useful_life_wasted_mean": {
+     "value": 21.7037,
+     "low_95": 20.6543,
+     "high_95": 22.8151
+    }
+   },
+   "interval_coverage": {
+    "all": {
+     "value": 0.915,
+     "low_95": 0.8913,
+     "high_95": 0.9361
+    },
+    "0-30": {
+     "value": 0.9661,
+     "low_95": 0.9462,
+     "high_95": 0.9845
+    },
+    "30-60": {
+     "value": 0.9107,
+     "low_95": 0.8638,
+     "high_95": 0.9502
+    },
+    "60-100": {
+     "value": 0.7821,
+     "low_95": 0.7238,
+     "high_95": 0.8367
+    },
+    "100-125": {
+     "value": 0.9415,
+     "low_95": 0.9152,
+     "high_95": 0.9633
+    }
+   }
+  },
+  "v1_recipe_retrained": {
+   "engines": 81,
+   "rmse_all_windows": {
+    "value": 18.1495,
+    "low_95": 16.4699,
+    "high_95": 19.8578
+   },
+   "rmse_by_band": {
+    "0-30": {
+     "value": 6.8085,
+     "low_95": 5.5411,
+     "high_95": 8.1957
+    },
+    "30-60": {
+     "value": 18.0607,
+     "low_95": 14.9371,
+     "high_95": 21.2868
+    },
+    "60-100": {
+     "value": 22.9421,
+     "low_95": 20.728,
+     "high_95": 25.0485
+    },
+    "100-125": {
+     "value": 18.3302,
+     "low_95": 15.9636,
+     "high_95": 20.7665
+    }
+   },
+   "rul_only_rule": {
+    "missed_rate": {
+     "value": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0
+    },
+    "useful_life_wasted_mean": {
+     "value": 22.7407,
+     "low_95": 20.9877,
+     "high_95": 24.6546
+    }
+   }
+  },
+  "v2_original_weights": {
+   "engines": 81,
+   "rmse_all_windows": {
+    "value": 12.1822,
+    "low_95": 10.9038,
+    "high_95": 13.6991
+   },
+   "rmse_by_band": {
+    "0-30": {
+     "value": 4.8586,
+     "low_95": 4.3514,
+     "high_95": 5.3641
+    },
+    "30-60": {
+     "value": 11.0073,
+     "low_95": 9.6184,
+     "high_95": 12.4133
+    },
+    "60-100": {
+     "value": 18.0685,
+     "low_95": 16.5915,
+     "high_95": 19.5956
+    },
+    "100-125": {
+     "value": 11.4997,
+     "low_95": 9.6073,
+     "high_95": 13.7938
+    }
+   },
+   "rul_only_rule": {
+    "missed_rate": {
+     "value": 0.0,
+     "low_95": 0.0,
+     "high_95": 0.0
+    },
+    "useful_life_wasted_mean": {
+     "value": 20.0864,
+     "low_95": 19.0247,
+     "high_95": 21.2593
+    }
+   }
+  },
+  "paired_difference_useful_life_wasted_v3_minus_v2": {
+   "value": 1.6173,
+   "low_95": 0.8022,
+   "high_95": 2.4815
+  }
+ },
+ "test_engines_v3": {
+  "engines": 707,
+  "rmse_last_cycle": {
+   "value": 12.5501,
+   "low_95": 11.5633,
+   "high_95": 13.508
+  },
+  "by_fleet": {
+   "FD001": {
+    "engines": 100,
+    "rmse_last_cycle": {
+     "value": 12.3937,
+     "low_95": 10.011,
+     "high_95": 14.809
+    },
+    "nasa_score": 275.6
+   },
+   "FD002": {
+    "engines": 259,
+    "rmse_last_cycle": {
+     "value": 11.7836,
+     "low_95": 10.5095,
+     "high_95": 13.0151
+    },
+    "nasa_score": 593.6
+   },
+   "FD003": {
+    "engines": 100,
+    "rmse_last_cycle": {
+     "value": 12.6277,
+     "low_95": 10.3244,
+     "high_95": 14.9939
+    },
+    "nasa_score": 327.8
+   },
+   "FD004": {
+    "engines": 248,
+    "rmse_last_cycle": {
+     "value": 13.333,
+     "low_95": 11.3394,
+     "high_95": 15.3484
+    },
+    "nasa_score": 1128.2
+   }
+  },
+  "published_v1_v2_last_cycle_rmse": {
+   "v1": {
+    "mae": 12.199859619140625,
+    "rmse": 17.58058738708496,
+    "n": 707
+   },
+   "v2": {
+    "mae": 9.88359260559082,
+    "rmse": 14.078670501708984
+   }
+  },
+  "note": "Last cycle of each test engine, label capped at 125, as in the C-MAPSS literature. v1 and v2 figures are their published reports, without intervals. D1 was found on these engines."
+ }
+}

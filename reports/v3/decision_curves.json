@@ -1,0 +1,880 @@
+{
+ "note": "Post-freeze baseline run on spent engines; nothing was chosen from it (Amendment 2, R17).",
+ "bundle_id": "fleet-v3.1.0",
+ "split": "holdout (81 engines)",
+ "seed": 20261222,
+ "rule": "HIGH when predicted RUL <= trigger; missed means no warning 10 or more cycles before failure",
+ "plot": "decision_curves.png",
+ "curves": {
+  "v3": [
+   {
+    "trigger": 5,
+    "missed_warnings": 81,
+    "useful_life_wasted_mean": 0.9,
+    "useful_life_wasted_median": 0.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 0.49
+   },
+   {
+    "trigger": 6,
+    "missed_warnings": 80,
+    "useful_life_wasted_mean": 3.31,
+    "useful_life_wasted_median": 3.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 2.99
+   },
+   {
+    "trigger": 7,
+    "missed_warnings": 73,
+    "useful_life_wasted_mean": 5.29,
+    "useful_life_wasted_median": 6.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 3.83
+   },
+   {
+    "trigger": 8,
+    "missed_warnings": 64,
+    "useful_life_wasted_mean": 7.15,
+    "useful_life_wasted_median": 7.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.07
+   },
+   {
+    "trigger": 9,
+    "missed_warnings": 55,
+    "useful_life_wasted_mean": 8.62,
+    "useful_life_wasted_median": 8.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.02
+   },
+   {
+    "trigger": 10,
+    "missed_warnings": 39,
+    "useful_life_wasted_mean": 10.16,
+    "useful_life_wasted_median": 10.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.22
+   },
+   {
+    "trigger": 11,
+    "missed_warnings": 29,
+    "useful_life_wasted_mean": 11.45,
+    "useful_life_wasted_median": 11.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.36
+   },
+   {
+    "trigger": 12,
+    "missed_warnings": 15,
+    "useful_life_wasted_mean": 12.91,
+    "useful_life_wasted_median": 12.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.41
+   },
+   {
+    "trigger": 13,
+    "missed_warnings": 9,
+    "useful_life_wasted_mean": 14.1,
+    "useful_life_wasted_median": 14.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.41
+   },
+   {
+    "trigger": 14,
+    "missed_warnings": 4,
+    "useful_life_wasted_mean": 15.2,
+    "useful_life_wasted_median": 15.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.36
+   },
+   {
+    "trigger": 15,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 16.28,
+    "useful_life_wasted_median": 16.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.36
+   },
+   {
+    "trigger": 16,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 17.62,
+    "useful_life_wasted_median": 17.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.46
+   },
+   {
+    "trigger": 17,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 18.73,
+    "useful_life_wasted_median": 18.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.41
+   },
+   {
+    "trigger": 18,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 19.91,
+    "useful_life_wasted_median": 19.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.41
+   },
+   {
+    "trigger": 19,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 20.84,
+    "useful_life_wasted_median": 20.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.22
+   },
+   {
+    "trigger": 20,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 21.7,
+    "useful_life_wasted_median": 21.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.36
+   },
+   {
+    "trigger": 21,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 22.7,
+    "useful_life_wasted_median": 21.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.61
+   },
+   {
+    "trigger": 22,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 23.68,
+    "useful_life_wasted_median": 23.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.56
+   },
+   {
+    "trigger": 23,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 24.79,
+    "useful_life_wasted_median": 24.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.86
+   },
+   {
+    "trigger": 24,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 25.73,
+    "useful_life_wasted_median": 25.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.9
+   },
+   {
+    "trigger": 25,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 26.77,
+    "useful_life_wasted_median": 26.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.81
+   },
+   {
+    "trigger": 26,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 27.8,
+    "useful_life_wasted_median": 27.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.71
+   },
+   {
+    "trigger": 27,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 28.73,
+    "useful_life_wasted_median": 28.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.76
+   },
+   {
+    "trigger": 28,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 29.4,
+    "useful_life_wasted_median": 29.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.56
+   },
+   {
+    "trigger": 29,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 30.25,
+    "useful_life_wasted_median": 30.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.41
+   },
+   {
+    "trigger": 30,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 31.0,
+    "useful_life_wasted_median": 30.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.41
+   },
+   {
+    "trigger": 31,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 31.9,
+    "useful_life_wasted_median": 31.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 4.71
+   },
+   {
+    "trigger": 32,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 32.59,
+    "useful_life_wasted_median": 32.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 4.46
+   },
+   {
+    "trigger": 33,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 33.8,
+    "useful_life_wasted_median": 33.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 4.76
+   },
+   {
+    "trigger": 34,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 34.53,
+    "useful_life_wasted_median": 34.0,
+    "early_interventions": 2,
+    "alerts_per_1000_cycles": 4.56
+   },
+   {
+    "trigger": 35,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 35.33,
+    "useful_life_wasted_median": 35.0,
+    "early_interventions": 3,
+    "alerts_per_1000_cycles": 4.71
+   },
+   {
+    "trigger": 36,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 36.35,
+    "useful_life_wasted_median": 35.0,
+    "early_interventions": 3,
+    "alerts_per_1000_cycles": 4.9
+   },
+   {
+    "trigger": 37,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 37.46,
+    "useful_life_wasted_median": 36.0,
+    "early_interventions": 4,
+    "alerts_per_1000_cycles": 5.35
+   },
+   {
+    "trigger": 38,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 38.53,
+    "useful_life_wasted_median": 38.0,
+    "early_interventions": 4,
+    "alerts_per_1000_cycles": 5.25
+   },
+   {
+    "trigger": 39,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 39.65,
+    "useful_life_wasted_median": 39.0,
+    "early_interventions": 5,
+    "alerts_per_1000_cycles": 5.15
+   },
+   {
+    "trigger": 40,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 41.9,
+    "useful_life_wasted_median": 40.0,
+    "early_interventions": 6,
+    "alerts_per_1000_cycles": 5.1
+   }
+  ],
+  "v1_recipe_retrained": [
+   {
+    "trigger": 5,
+    "missed_warnings": 67,
+    "useful_life_wasted_mean": 5.94,
+    "useful_life_wasted_median": 5.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 3.92
+   },
+   {
+    "trigger": 6,
+    "missed_warnings": 60,
+    "useful_life_wasted_mean": 7.06,
+    "useful_life_wasted_median": 6.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.56
+   },
+   {
+    "trigger": 7,
+    "missed_warnings": 56,
+    "useful_life_wasted_mean": 8.25,
+    "useful_life_wasted_median": 7.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.46
+   },
+   {
+    "trigger": 8,
+    "missed_warnings": 52,
+    "useful_life_wasted_mean": 9.45,
+    "useful_life_wasted_median": 8.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.36
+   },
+   {
+    "trigger": 9,
+    "missed_warnings": 47,
+    "useful_life_wasted_mean": 10.39,
+    "useful_life_wasted_median": 9.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.61
+   },
+   {
+    "trigger": 10,
+    "missed_warnings": 40,
+    "useful_life_wasted_mean": 11.32,
+    "useful_life_wasted_median": 10.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.86
+   },
+   {
+    "trigger": 11,
+    "missed_warnings": 26,
+    "useful_life_wasted_mean": 12.86,
+    "useful_life_wasted_median": 11.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.2
+   },
+   {
+    "trigger": 12,
+    "missed_warnings": 16,
+    "useful_life_wasted_mean": 14.16,
+    "useful_life_wasted_median": 13.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.9
+   },
+   {
+    "trigger": 13,
+    "missed_warnings": 11,
+    "useful_life_wasted_mean": 14.99,
+    "useful_life_wasted_median": 14.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.81
+   },
+   {
+    "trigger": 14,
+    "missed_warnings": 10,
+    "useful_life_wasted_mean": 16.36,
+    "useful_life_wasted_median": 14.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.81
+   },
+   {
+    "trigger": 15,
+    "missed_warnings": 4,
+    "useful_life_wasted_mean": 17.37,
+    "useful_life_wasted_median": 16.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.71
+   },
+   {
+    "trigger": 16,
+    "missed_warnings": 4,
+    "useful_life_wasted_mean": 18.75,
+    "useful_life_wasted_median": 17.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.71
+   },
+   {
+    "trigger": 17,
+    "missed_warnings": 4,
+    "useful_life_wasted_mean": 19.7,
+    "useful_life_wasted_median": 17.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 4.76
+   },
+   {
+    "trigger": 18,
+    "missed_warnings": 2,
+    "useful_life_wasted_mean": 20.84,
+    "useful_life_wasted_median": 19.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 5.0
+   },
+   {
+    "trigger": 19,
+    "missed_warnings": 2,
+    "useful_life_wasted_mean": 21.56,
+    "useful_life_wasted_median": 19.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 4.9
+   },
+   {
+    "trigger": 20,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 22.74,
+    "useful_life_wasted_median": 21.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 4.81
+   },
+   {
+    "trigger": 21,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 23.98,
+    "useful_life_wasted_median": 22.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 4.86
+   },
+   {
+    "trigger": 22,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 24.86,
+    "useful_life_wasted_median": 23.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 4.76
+   },
+   {
+    "trigger": 23,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 26.07,
+    "useful_life_wasted_median": 24.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 5.0
+   },
+   {
+    "trigger": 24,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 27.3,
+    "useful_life_wasted_median": 25.0,
+    "early_interventions": 3,
+    "alerts_per_1000_cycles": 5.05
+   },
+   {
+    "trigger": 25,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 28.93,
+    "useful_life_wasted_median": 26.0,
+    "early_interventions": 4,
+    "alerts_per_1000_cycles": 5.05
+   },
+   {
+    "trigger": 26,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 30.23,
+    "useful_life_wasted_median": 27.0,
+    "early_interventions": 5,
+    "alerts_per_1000_cycles": 5.15
+   },
+   {
+    "trigger": 27,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 31.78,
+    "useful_life_wasted_median": 29.0,
+    "early_interventions": 5,
+    "alerts_per_1000_cycles": 5.44
+   },
+   {
+    "trigger": 28,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 33.09,
+    "useful_life_wasted_median": 31.0,
+    "early_interventions": 6,
+    "alerts_per_1000_cycles": 5.35
+   },
+   {
+    "trigger": 29,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 34.69,
+    "useful_life_wasted_median": 32.0,
+    "early_interventions": 8,
+    "alerts_per_1000_cycles": 5.79
+   },
+   {
+    "trigger": 30,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 35.89,
+    "useful_life_wasted_median": 33.0,
+    "early_interventions": 8,
+    "alerts_per_1000_cycles": 5.93
+   },
+   {
+    "trigger": 31,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 36.75,
+    "useful_life_wasted_median": 35.0,
+    "early_interventions": 9,
+    "alerts_per_1000_cycles": 5.89
+   },
+   {
+    "trigger": 32,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 37.64,
+    "useful_life_wasted_median": 35.0,
+    "early_interventions": 12,
+    "alerts_per_1000_cycles": 5.64
+   },
+   {
+    "trigger": 33,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 38.64,
+    "useful_life_wasted_median": 35.0,
+    "early_interventions": 13,
+    "alerts_per_1000_cycles": 5.93
+   },
+   {
+    "trigger": 34,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 42.2,
+    "useful_life_wasted_median": 37.0,
+    "early_interventions": 14,
+    "alerts_per_1000_cycles": 5.79
+   },
+   {
+    "trigger": 35,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 43.63,
+    "useful_life_wasted_median": 39.0,
+    "early_interventions": 15,
+    "alerts_per_1000_cycles": 5.89
+   },
+   {
+    "trigger": 36,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 44.99,
+    "useful_life_wasted_median": 40.0,
+    "early_interventions": 18,
+    "alerts_per_1000_cycles": 5.79
+   },
+   {
+    "trigger": 37,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 45.88,
+    "useful_life_wasted_median": 41.0,
+    "early_interventions": 21,
+    "alerts_per_1000_cycles": 5.84
+   },
+   {
+    "trigger": 38,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 46.89,
+    "useful_life_wasted_median": 42.0,
+    "early_interventions": 21,
+    "alerts_per_1000_cycles": 5.74
+   },
+   {
+    "trigger": 39,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 48.38,
+    "useful_life_wasted_median": 44.0,
+    "early_interventions": 23,
+    "alerts_per_1000_cycles": 6.13
+   },
+   {
+    "trigger": 40,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 49.64,
+    "useful_life_wasted_median": 44.0,
+    "early_interventions": 26,
+    "alerts_per_1000_cycles": 6.23
+   }
+  ],
+  "v2_original_weights": [
+   {
+    "trigger": 5,
+    "missed_warnings": 80,
+    "useful_life_wasted_mean": 3.43,
+    "useful_life_wasted_median": 3.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 3.83
+   },
+   {
+    "trigger": 6,
+    "missed_warnings": 76,
+    "useful_life_wasted_mean": 4.43,
+    "useful_life_wasted_median": 4.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.25
+   },
+   {
+    "trigger": 7,
+    "missed_warnings": 72,
+    "useful_life_wasted_mean": 5.48,
+    "useful_life_wasted_median": 5.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.25
+   },
+   {
+    "trigger": 8,
+    "missed_warnings": 66,
+    "useful_life_wasted_mean": 6.93,
+    "useful_life_wasted_median": 6.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.74
+   },
+   {
+    "trigger": 9,
+    "missed_warnings": 59,
+    "useful_life_wasted_mean": 8.02,
+    "useful_life_wasted_median": 8.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.59
+   },
+   {
+    "trigger": 10,
+    "missed_warnings": 49,
+    "useful_life_wasted_mean": 9.28,
+    "useful_life_wasted_median": 9.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.64
+   },
+   {
+    "trigger": 11,
+    "missed_warnings": 37,
+    "useful_life_wasted_mean": 10.54,
+    "useful_life_wasted_median": 10.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.54
+   },
+   {
+    "trigger": 12,
+    "missed_warnings": 29,
+    "useful_life_wasted_mean": 11.58,
+    "useful_life_wasted_median": 11.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.49
+   },
+   {
+    "trigger": 13,
+    "missed_warnings": 20,
+    "useful_life_wasted_mean": 12.48,
+    "useful_life_wasted_median": 11.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.39
+   },
+   {
+    "trigger": 14,
+    "missed_warnings": 17,
+    "useful_life_wasted_mean": 13.25,
+    "useful_life_wasted_median": 12.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.35
+   },
+   {
+    "trigger": 15,
+    "missed_warnings": 9,
+    "useful_life_wasted_mean": 14.42,
+    "useful_life_wasted_median": 14.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.25
+   },
+   {
+    "trigger": 16,
+    "missed_warnings": 4,
+    "useful_life_wasted_mean": 15.68,
+    "useful_life_wasted_median": 15.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.39
+   },
+   {
+    "trigger": 17,
+    "missed_warnings": 4,
+    "useful_life_wasted_mean": 16.53,
+    "useful_life_wasted_median": 15.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.3
+   },
+   {
+    "trigger": 18,
+    "missed_warnings": 3,
+    "useful_life_wasted_mean": 17.35,
+    "useful_life_wasted_median": 17.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.2
+   },
+   {
+    "trigger": 19,
+    "missed_warnings": 3,
+    "useful_life_wasted_mean": 18.7,
+    "useful_life_wasted_median": 18.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.44
+   },
+   {
+    "trigger": 20,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 20.09,
+    "useful_life_wasted_median": 20.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.64
+   },
+   {
+    "trigger": 21,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 21.14,
+    "useful_life_wasted_median": 21.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.69
+   },
+   {
+    "trigger": 22,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 21.84,
+    "useful_life_wasted_median": 21.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.89
+   },
+   {
+    "trigger": 23,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 23.02,
+    "useful_life_wasted_median": 22.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.93
+   },
+   {
+    "trigger": 24,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 23.96,
+    "useful_life_wasted_median": 24.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.69
+   },
+   {
+    "trigger": 25,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 24.9,
+    "useful_life_wasted_median": 24.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.69
+   },
+   {
+    "trigger": 26,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 26.25,
+    "useful_life_wasted_median": 25.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 6.23
+   },
+   {
+    "trigger": 27,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 27.46,
+    "useful_life_wasted_median": 28.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 6.23
+   },
+   {
+    "trigger": 28,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 28.67,
+    "useful_life_wasted_median": 29.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 6.18
+   },
+   {
+    "trigger": 29,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 29.57,
+    "useful_life_wasted_median": 30.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 6.03
+   },
+   {
+    "trigger": 30,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 30.69,
+    "useful_life_wasted_median": 30.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 5.79
+   },
+   {
+    "trigger": 31,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 31.74,
+    "useful_life_wasted_median": 31.0,
+    "early_interventions": 0,
+    "alerts_per_1000_cycles": 6.03
+   },
+   {
+    "trigger": 32,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 32.86,
+    "useful_life_wasted_median": 32.0,
+    "early_interventions": 1,
+    "alerts_per_1000_cycles": 5.89
+   },
+   {
+    "trigger": 33,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 33.81,
+    "useful_life_wasted_median": 33.0,
+    "early_interventions": 2,
+    "alerts_per_1000_cycles": 6.23
+   },
+   {
+    "trigger": 34,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 36.22,
+    "useful_life_wasted_median": 35.0,
+    "early_interventions": 3,
+    "alerts_per_1000_cycles": 6.28
+   },
+   {
+    "trigger": 35,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 37.14,
+    "useful_life_wasted_median": 35.0,
+    "early_interventions": 3,
+    "alerts_per_1000_cycles": 5.93
+   },
+   {
+    "trigger": 36,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 38.19,
+    "useful_life_wasted_median": 36.0,
+    "early_interventions": 4,
+    "alerts_per_1000_cycles": 6.03
+   },
+   {
+    "trigger": 37,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 39.21,
+    "useful_life_wasted_median": 38.0,
+    "early_interventions": 4,
+    "alerts_per_1000_cycles": 5.98
+   },
+   {
+    "trigger": 38,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 40.35,
+    "useful_life_wasted_median": 39.0,
+    "early_interventions": 7,
+    "alerts_per_1000_cycles": 6.08
+   },
+   {
+    "trigger": 39,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 41.25,
+    "useful_life_wasted_median": 40.0,
+    "early_interventions": 7,
+    "alerts_per_1000_cycles": 6.13
+   },
+   {
+    "trigger": 40,
+    "missed_warnings": 0,
+    "useful_life_wasted_mean": 42.65,
+    "useful_life_wasted_median": 40.0,
+    "early_interventions": 9,
+    "alerts_per_1000_cycles": 6.52
+   }
+  ]
+ }
+}
