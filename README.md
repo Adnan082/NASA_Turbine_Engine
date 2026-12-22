@@ -481,7 +481,7 @@ Drift took a median of about 5 minutes to detect.
 - 7 of the 12 test false alarms came in the first minute of a flight, before the 60-second averages fill.
   Each flight reports only its first finding, so these early alarms also hid 17 injected faults, including
   5 missing readings. Fixing this needs a new, separately tested version.
-- The simulated sensors have no measurement noise. Real sensors do, so real detection would be worse.
+- DS02, the file the detector was built and tested on, has no detectable measurement noise (DS04 has the documented 65 dB). Real sensors are noisier still, so real detection would be worse.
 - The faults are synthetic and follow simple shapes. Real faults may look different.
 - The validation thresholds were set on the same two engines they were scored on.
 - No in-flight remaining-life model was built. The specification lists it as the first thing to cut.
