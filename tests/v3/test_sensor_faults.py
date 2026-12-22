@@ -83,3 +83,17 @@ def test_every_fault_kind_changes_only_its_own_sensor():
         y = inject(x, 9, kind, 1000, 0.1, np.ones(14), np.random.default_rng(3))
         changed = np.nonzero(~np.isclose(np.nan_to_num(y, nan=1e9), x).all(axis=0))[0]
         assert list(changed) in ([4 + 9], []) and np.array_equal(y[:1000], x[:1000])
+
+
+def test_warmup_stops_model_alarms_before_the_window_fills(detector):
+    """Amendment 2, F8: a fault in the first seconds of a recording is not decided until the window is full."""
+    x = inject(flight(), 3, "bias", 10, 0.3, np.ones(14), np.random.default_rng(3))
+    assert detector.detect(x)["detected_at"] < 60
+    found = detector.detect(x, warmup=60)
+    assert found["detected_at"] >= 60 and found["sensor"] in (SENSORS[3], "cannot tell")
+
+
+def test_warmup_keeps_the_missing_rule_from_the_first_row(detector):
+    x = inject(flight(), 2, "missing", 0, 0.0, np.ones(14), np.random.default_rng(0))
+    found = detector.detect(x, warmup=60)
+    assert (found["type"], found["detected_at"]) == ("missing", 0)

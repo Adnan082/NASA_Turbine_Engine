@@ -130,14 +130,19 @@ class Detector:
         explained = best < self.thresholds["explained"]
         return int(order[0]), confidence, bool(explained)
 
-    def detect(self, readings, residual=None):
-        """The first fault in one flight, or None."""
+    def detect(self, readings, residual=None, warmup=0):
+        """
+        The first fault in one flight, or None. With `warmup` > 0 the model's statistics make no decision
+        in the first `warmup` rows, while the trailing window fills; the missing and frozen rules still
+        apply from the first row. The frozen v3.1 detector used warmup=0 (Amendment 2, F8).
+        """
         rules = rule_findings(readings)
         residual = self.residuals(readings) if residual is None else residual
         stats = self.statistics(residual)
         first, fired = len(readings), None
         for name in STATISTICS:
-            rows, cols = np.nonzero(stats[name] > self.thresholds[name])
+            rows, cols = np.nonzero(stats[name][warmup:] > self.thresholds[name])
+            rows = rows + warmup
             if len(rows) and rows[0] < first:
                 first, fired = int(rows[0]), (name, int(cols[0]))
         if rules and rules[0][0] <= first:
