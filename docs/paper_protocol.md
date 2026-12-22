@@ -127,6 +127,9 @@ Each at the fixed false-alarm budget, by noise level, fault type and size:
   faults on worn flights that are missed or answered "cannot tell", against healthy flights.
 - **Statistics:** engine-level bootstrap 95% intervals (2,000 resamples); the number of independent engines
   next to every figure (R14).
+- **Records:** every scored flight and fault is saved as one row (file, engine, flight, length, noise level,
+  sensor, type, size, start, finding), so any interval can be recomputed without rescoring. The v3.1 scoring kept
+  only totals, which forced flight-level intervals in Step A.
 
 ## 8. Final test and what may be claimed
 
