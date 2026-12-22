@@ -79,3 +79,14 @@ def test_threshold_keeps_false_alarms_within_the_budget():
         alarms = flight_max > threshold
         assert fp.alarms_per_flight_hour(alarms, seconds) <= budget
         assert alarms.sum() == int(budget * 600)
+
+
+def test_reference_comes_from_development_files_only(tmp_path):
+    import json
+    files = {f: {"sensors": {s: {"p99_5": 100.0 + k, "rms": 50.0} for s in SENSORS}} for k, f in enumerate(fp.DEVELOPMENT_FILES)}
+    files["N-CMAPSS_DS04"] = {"sensors": {s: {"p99_5": 1e9, "rms": 1e9} for s in SENSORS}}
+    path = tmp_path / "audit.json"
+    path.write_text(json.dumps({"files": files}))
+    ref = fp.reference(path)
+    assert ref["max_power"] == pytest.approx(np.full(14, 102.0)) and ref["rms"] == pytest.approx(np.full(14, 50.0))
+    assert not {"N-CMAPSS_DS04", "N-CMAPSS_DS07"} & set(fp.DEVELOPMENT_FILES)

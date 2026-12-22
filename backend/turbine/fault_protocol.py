@@ -11,9 +11,15 @@ development rows stands in for it (reports/v3/noise_audit.json).
 Fault sizes are absolute, stated as multiples of that 1x noise sigma ("noise sigma") or as a percentage of
 the maximum-power value, so the same fault is the same size at every noise level (R16).
 """
+import json
+from pathlib import Path
+
 import numpy as np
 
 from .flight_data import CONDITIONS, SENSORS
+
+AUDIT = Path(__file__).resolve().parents[2] / "reports" / "v3" / "noise_audit.json"
+DEVELOPMENT_FILES = ("N-CMAPSS_DS01-005", "N-CMAPSS_DS02-006", "N-CMAPSS_DS03-012", "N-CMAPSS_DS05", "N-CMAPSS_DS06")
 
 C = len(CONDITIONS)
 SENSOR_CLASS = {**{s: "temperature" for s in ("T24", "T30", "T48", "T50")},
@@ -28,6 +34,13 @@ KINDS = ("bias", "drift", "spike", "noise", "stuck", "missing")
 SIZES = {"noise_sigma": (0.5, 1, 2, 3, 5), "percent": (0.5, 1, 2, 3, 5)}
 DRIFT_SECONDS = 600  # a drift reaches its size after ten minutes and keeps growing
 SPIKES = 5           # single-second spikes, within the first ten minutes of the fault
+
+
+def reference(audit_file=AUDIT):
+    """Maximum-power stand-in (99.5th percentile) and RMS per sensor: medians over the development files only."""
+    files = json.loads(Path(audit_file).read_text(encoding="utf-8"))["files"]
+    pick = lambda key: np.array([np.median([files[f]["sensors"][s][key] for f in DEVELOPMENT_FILES]) for s in SENSORS])
+    return {"max_power": pick("p99_5"), "rms": pick("rms")}
 
 
 def unit_sigma(max_power):
