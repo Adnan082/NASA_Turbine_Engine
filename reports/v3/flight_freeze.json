@@ -7,10 +7,19 @@
     "backend/turbine/flight_data.py": "cc7bb562ab20f71be1369d551fe779312017a3a462e77baf2c82ee48c4c00fe6",
     "backend/turbine/flight_model.py": "fb204ac1bf2c0b406fa4409564419b62138151e46918b7adad02d6a5ba72a90e",
     "backend/turbine/sensor_faults.py": "fc639915f1ad8f79852f0c9eb1cf33f7b24623e72bed634dc38abca521cf6b22",
-    "training/evaluate_flight.py": "8a0384eed1e4a92ec7774590edba2fc788d0607049000e5e5f5657ab7e9e2721",
+    "training/evaluate_flight.py": "6f768553b17d820eda5d744d9028fd4e37d7cf5be32bb5687b2844301610f66e",
     "models/v3/flight-v3.1.0/detector.json": "0f21ce1a9adf5e9cbcd60e884f4cc7a33282c6a2ac5085b35ceadfc35a876b9b",
     "models/v3/flight-v3.1.0/estimator_0.safetensors": "bbdb25c81b2ca2861285be99e696e958124d2ef1173719d51274ee898b4901ce",
     "models/v3/flight-v3.1.0/estimator_1.safetensors": "21c9ef7177033a96d4584626f9eb31cbc22afdb3d7603f20ae4da498edbe3440",
     "models/v3/flight-v3.1.0/estimator_2.safetensors": "5c3c14a454e63faa2b1b660d345e06fd738a88c87adb9e1f24f1037a1875a787"
-  }
+  },
+  "amendments": [
+    {
+      "date": "2026-12-22",
+      "file": "training/evaluate_flight.py",
+      "old_sha256": "8a0384eed1e4a92ec7774590edba2fc788d0607049000e5e5f5657ab7e9e2721",
+      "new_sha256": "6f768553b17d820eda5d744d9028fd4e37d7cf5be32bb5687b2844301610f66e",
+      "reason": "The first scoring of the test engines crashed before any result was computed: some test flights are shorter than 40 minutes, so the random fault start had no valid range. Flights over 40 minutes keep the same rule. The detector, its weights and thresholds are unchanged."
+    }
+  ]
 }
