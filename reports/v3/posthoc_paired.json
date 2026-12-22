@@ -1,0 +1,134 @@
+{
+ "note": "Post-freeze baseline run on spent engines; nothing was chosen from it (Amendment 2, R17).",
+ "split": "holdout",
+ "resamples": 2000,
+ "seed": 20261223,
+ "method": "paired engine bootstrap: one resample of engines, every model",
+ "holdout": {
+  "engines": 81,
+  "rmse_difference": {
+   "v3_minus_v2_original_weights": {
+    "value": -0.865,
+    "low_95": -1.662,
+    "high_95": -0.106
+   },
+   "v3_minus_v1_recipe_retrained": {
+    "value": -6.832,
+    "low_95": -8.233,
+    "high_95": -5.397
+   }
+  },
+  "missed_at_equal_wasted_life": {
+   "14": {
+    "v3": 9.5,
+    "v1_recipe_retrained": 17.24,
+    "v2_original_weights": 11.86,
+    "v3_minus_v2_original_weights": {
+     "value": -2.36,
+     "low_95": -7.991,
+     "high_95": 2.75
+    },
+    "v3_minus_v1_recipe_retrained": {
+     "value": -7.74,
+     "low_95": -14.959,
+     "high_95": -0.515
+    }
+   },
+   "15": {
+    "v3": 4.9,
+    "v1_recipe_retrained": 10.99,
+    "v2_original_weights": 6.7,
+    "v3_minus_v2_original_weights": {
+     "value": -1.8,
+     "low_95": -6.57,
+     "high_95": 2.344
+    },
+    "v3_minus_v1_recipe_retrained": {
+     "value": -6.09,
+     "low_95": -13.626,
+     "high_95": -1.339
+    }
+   },
+   "16": {
+    "v3": 1.05,
+    "v1_recipe_retrained": 10.26,
+    "v2_original_weights": 4.0,
+    "v3_minus_v2_original_weights": {
+     "value": -2.95,
+     "low_95": -7.225,
+     "high_95": 0.918
+    },
+    "v3_minus_v1_recipe_retrained": {
+     "value": -9.21,
+     "low_95": -13.96,
+     "high_95": -3.0
+    }
+   },
+   "17": {
+    "v3": 0.0,
+    "v1_recipe_retrained": 6.2,
+    "v2_original_weights": 3.42,
+    "v3_minus_v2_original_weights": {
+     "value": -3.42,
+     "low_95": -7.0,
+     "high_95": -0.028
+    },
+    "v3_minus_v1_recipe_retrained": {
+     "value": -6.2,
+     "low_95": -12.157,
+     "high_95": -2.0
+    }
+   },
+   "18": {
+    "v3": 0.0,
+    "v1_recipe_retrained": 4.0,
+    "v2_original_weights": 3.0,
+    "v3_minus_v2_original_weights": {
+     "value": -3.0,
+     "low_95": -6.0,
+     "high_95": 0.0
+    },
+    "v3_minus_v1_recipe_retrained": {
+     "value": -4.0,
+     "low_95": -9.0,
+     "high_95": -1.0
+    }
+   },
+   "20": {
+    "v3": 0.0,
+    "v1_recipe_retrained": 3.48,
+    "v2_original_weights": 0.19,
+    "v3_minus_v2_original_weights": {
+     "value": -0.19,
+     "low_95": -2.214,
+     "high_95": 0.0
+    },
+    "v3_minus_v1_recipe_retrained": {
+     "value": -3.48,
+     "low_95": -6.882,
+     "high_95": 0.0
+    }
+   }
+  }
+ },
+ "test_engines_last_cycle": {
+  "engines": 707,
+  "rmse": {
+   "v3": 12.55,
+   "v2_original_weights": 14.079,
+   "v1_original_weights": 17.581
+  },
+  "rmse_v3_minus_v2_original_weights": {
+   "value": -1.529,
+   "low_95": -2.329,
+   "high_95": -0.776
+  },
+  "published_v2_rmse": 14.079,
+  "rmse_v3_minus_v1_original_weights": {
+   "value": -5.031,
+   "low_95": -6.135,
+   "high_95": -3.975
+  },
+  "published_v1_rmse": 17.581
+ }
+}
