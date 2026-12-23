@@ -1,0 +1,523 @@
+{
+ "purpose": "Selection and tuning on validation engines. Optimistic: these engines chose the settings.",
+ "rul_model": {
+  "candidates": {
+   "cnn_seed0": {
+    "n": 11085,
+    "rmse": 14.094,
+    "mae": 8.899,
+    "bias": -0.45
+   },
+   "cnn_seed1": {
+    "n": 11085,
+    "rmse": 13.453,
+    "mae": 8.686,
+    "bias": -0.419
+   },
+   "cnn_seed2": {
+    "n": 11085,
+    "rmse": 14.304,
+    "mae": 9.217,
+    "bias": -2.129
+   },
+   "cnn_mean_of_3": {
+    "n": 11085,
+    "rmse": 13.398,
+    "mae": 8.593,
+    "bias": -1.0
+   },
+   "gbm_seed0": {
+    "n": 11085,
+    "rmse": 12.744,
+    "mae": 7.789,
+    "bias": -0.212
+   },
+   "gbm_seed1": {
+    "n": 11085,
+    "rmse": 12.846,
+    "mae": 7.845,
+    "bias": -0.31
+   },
+   "gbm_seed2": {
+    "n": 11085,
+    "rmse": 12.881,
+    "mae": 7.858,
+    "bias": -0.312
+   },
+   "gbm_mean_of_3": {
+    "n": 11085,
+    "rmse": 12.75,
+    "mae": 7.791,
+    "bias": -0.278
+   }
+  },
+  "chosen": "gbm_seed0",
+  "chosen_by_fleet": {
+   "FD001": {
+    "n": 1209,
+    "rmse": 11.763,
+    "mae": 8.11,
+    "bias": 4.227
+   },
+   "FD002": {
+    "n": 3488,
+    "rmse": 13.246,
+    "mae": 9.103,
+    "bias": 1.907
+   },
+   "FD003": {
+    "n": 1802,
+    "rmse": 9.498,
+    "mae": 6.501,
+    "bias": -3.078
+   },
+   "FD004": {
+    "n": 4586,
+    "rmse": 13.682,
+    "mae": 7.21,
+    "bias": -1.869
+   }
+  },
+  "chosen_by_rul_band": {
+   "100-125": {
+    "n": 6136,
+    "rmse": 12.46,
+    "mae": 6.58,
+    "bias": -5.197
+   },
+   "60-100": {
+    "n": 1960,
+    "rmse": 16.856,
+    "mae": 13.56,
+    "bias": 9.374
+   },
+   "30-60": {
+    "n": 1470,
+    "rmse": 12.89,
+    "mae": 9.347,
+    "bias": 5.353
+   },
+   "0-30": {
+    "n": 1519,
+    "rmse": 5.536,
+    "mae": 3.719,
+    "bias": 2.168
+   }
+  },
+  "chosen_by_history_length": {
+   "1-10": {
+    "n": 490,
+    "rmse": 2.04,
+    "mae": 0.822,
+    "bias": -0.82
+   },
+   "11-20": {
+    "n": 490,
+    "rmse": 4.36,
+    "mae": 2.318,
+    "bias": -1.858
+   },
+   "21-30": {
+    "n": 490,
+    "rmse": 7.472,
+    "mae": 4.461,
+    "bias": -3.19
+   },
+   "31-49": {
+    "n": 931,
+    "rmse": 9.665,
+    "mae": 6.749,
+    "bias": -1.902
+   },
+   "50+": {
+    "n": 8684,
+    "rmse": 13.887,
+    "mae": 8.79,
+    "bias": 0.264
+   }
+  },
+  "learning_curve": {
+   "gbm": [
+    {
+     "fraction": 0.25,
+     "seed": 0,
+     "rmse": 15.07510686609829,
+     "mae": 9.680868542570245
+    },
+    {
+     "fraction": 0.25,
+     "seed": 1,
+     "rmse": 14.163742183236197,
+     "mae": 9.08381764672525
+    },
+    {
+     "fraction": 0.25,
+     "seed": 2,
+     "rmse": 14.843620701028101,
+     "mae": 9.46772538351187
+    },
+    {
+     "fraction": 0.5,
+     "seed": 0,
+     "rmse": 13.645952984977653,
+     "mae": 8.459834970749329
+    },
+    {
+     "fraction": 0.5,
+     "seed": 1,
+     "rmse": 13.25957851167785,
+     "mae": 8.160614097271655
+    },
+    {
+     "fraction": 0.5,
+     "seed": 2,
+     "rmse": 13.862883164607315,
+     "mae": 8.783025533319513
+    },
+    {
+     "fraction": 0.75,
+     "seed": 0,
+     "rmse": 12.935382695081715,
+     "mae": 7.990588267937012
+    },
+    {
+     "fraction": 0.75,
+     "seed": 1,
+     "rmse": 13.16479758973825,
+     "mae": 8.04457135223098
+    },
+    {
+     "fraction": 0.75,
+     "seed": 2,
+     "rmse": 13.151186982489811,
+     "mae": 8.06096297858323
+    },
+    {
+     "fraction": 1.0,
+     "seed": 0,
+     "rmse": 12.744179270937547,
+     "mae": 7.788864256173372
+    },
+    {
+     "fraction": 1.0,
+     "seed": 1,
+     "rmse": 12.846252081219983,
+     "mae": 7.84530945420186
+    },
+    {
+     "fraction": 1.0,
+     "seed": 2,
+     "rmse": 12.881152102345792,
+     "mae": 7.857569614997874
+    }
+   ],
+   "cnn_seed0_half_the_engines_rmse": 14.153,
+   "cnn_seed0_all_engines_rmse": 14.094
+  },
+  "training": [
+   {
+    "name": "rul_v3_seed0",
+    "recipe": "v3",
+    "seed": 0,
+    "fraction": 1.0,
+    "windows": 73375,
+    "device": "NVIDIA L4",
+    "torch": "2.14.1+cu130",
+    "smoke_test": false
+   },
+   {
+    "name": "rul_v3_seed1",
+    "recipe": "v3",
+    "seed": 1,
+    "fraction": 1.0,
+    "windows": 73375,
+    "device": "NVIDIA L4",
+    "torch": "2.14.1+cu130",
+    "smoke_test": false
+   },
+   {
+    "name": "rul_v3_seed2",
+    "recipe": "v3",
+    "seed": 2,
+    "fraction": 1.0,
+    "windows": 73375,
+    "device": "NVIDIA L4",
+    "torch": "2.14.1+cu130",
+    "smoke_test": false
+   }
+  ],
+  "note": "validation_select was also used for early stopping, which slightly favours the CNN. Hyperparameters were inherited from v1's search over all 709 engines."
+ },
+ "rul_on_validation_policy": {
+  "overall": {
+   "n": 11789,
+   "rmse": 12.318,
+   "mae": 8.11,
+   "bias": -1.649
+  },
+  "by_fleet": {
+   "FD001": {
+    "n": 1415,
+    "rmse": 9.6,
+    "mae": 7.016,
+    "bias": -4.234
+   },
+   "FD002": {
+    "n": 4343,
+    "rmse": 13.694,
+    "mae": 9.619,
+    "bias": -4.307
+   },
+   "FD003": {
+    "n": 1476,
+    "rmse": 9.869,
+    "mae": 6.209,
+    "bias": 1.535
+   },
+   "FD004": {
+    "n": 4555,
+    "rmse": 12.399,
+    "mae": 7.627,
+    "bias": 0.656
+   }
+  }
+ },
+ "intervals": {
+  "chosen": "scaled_conformal",
+  "split_conformal": {
+   "overall": {
+    "coverage": 0.8897,
+    "mean_width": 32.25,
+    "winkler": 52.26,
+    "engines": 49
+   },
+   "by_fleet": {
+    "FD001": {
+     "coverage": 0.9674,
+     "mean_width": 33.14,
+     "winkler": 36.2,
+     "engines": 6
+    },
+    "FD002": {
+     "coverage": 0.8644,
+     "mean_width": 33.74,
+     "winkler": 59.38,
+     "engines": 19
+    },
+    "FD003": {
+     "coverage": 0.9116,
+     "mean_width": 30.32,
+     "winkler": 42.18,
+     "engines": 6
+    },
+    "FD004": {
+     "coverage": 0.8831,
+     "mean_width": 31.03,
+     "winkler": 53.45,
+     "engines": 18
+    }
+   },
+   "by_rul_band": {
+    "0-30": {
+     "coverage": 0.9756,
+     "mean_width": 34.83,
+     "winkler": 37.83,
+     "engines": 49
+    },
+    "30-60": {
+     "coverage": 0.9313,
+     "mean_width": 41.09,
+     "winkler": 50.71,
+     "engines": 49
+    },
+    "60-100": {
+     "coverage": 0.7077,
+     "mean_width": 38.97,
+     "winkler": 95.01,
+     "engines": 49
+    },
+    "100-125": {
+     "coverage": 0.9263,
+     "mean_width": 27.49,
+     "winkler": 40.93,
+     "engines": 49
+    }
+   }
+  },
+  "scaled_conformal": {
+   "overall": {
+    "coverage": 0.8512,
+    "mean_width": 23.43,
+    "winkler": 51.07,
+    "engines": 49
+   },
+   "by_fleet": {
+    "FD001": {
+     "coverage": 0.9349,
+     "mean_width": 24.62,
+     "winkler": 28.15,
+     "engines": 6
+    },
+    "FD002": {
+     "coverage": 0.8238,
+     "mean_width": 25.75,
+     "winkler": 57.4,
+     "engines": 19
+    },
+    "FD003": {
+     "coverage": 0.8632,
+     "mean_width": 20.15,
+     "winkler": 42.56,
+     "engines": 6
+    },
+    "FD004": {
+     "coverage": 0.8484,
+     "mean_width": 21.69,
+     "winkler": 54.85,
+     "engines": 18
+    }
+   },
+   "by_rul_band": {
+    "0-30": {
+     "coverage": 0.8966,
+     "mean_width": 17.04,
+     "winkler": 27.25,
+     "engines": 49
+    },
+    "30-60": {
+     "coverage": 0.9075,
+     "mean_width": 29.13,
+     "winkler": 41.65,
+     "engines": 49
+    },
+    "60-100": {
+     "coverage": 0.677,
+     "mean_width": 38.69,
+     "winkler": 127.4,
+     "engines": 49
+    },
+    "100-125": {
+     "coverage": 0.8823,
+     "mean_width": 18.79,
+     "winkler": 33.67,
+     "engines": 49
+    }
+   }
+  }
+ },
+ "anomaly": {
+  "calibration_windows_per_regime": {
+   "FD001_r0": 245,
+   "FD002_r0": 72,
+   "FD002_r1": 65,
+   "FD002_r2": 80,
+   "FD002_r3": 67,
+   "FD002_r4": 81,
+   "FD002_r5": 136,
+   "FD003_r0": 343,
+   "FD004_r0": 128,
+   "FD004_r1": 156,
+   "FD004_r2": 141,
+   "FD004_r3": 148,
+   "FD004_r4": 127,
+   "FD004_r5": 206
+  },
+  "flag_rate_by_rul_band": {
+   "0-30": 0.6491,
+   "30-60": 0.2891,
+   "60-100": 0.1031,
+   "100-125": 0.1015
+  },
+  "flag_rate_early_life": 0.1292,
+  "flag_rate_last_30_cycles_by_fleet": {
+   "FD001": 0.0376,
+   "FD002": 0.5467,
+   "FD003": 0.6129,
+   "FD004": 0.9731
+  }
+ },
+ "data_checks": {
+  "suspect_rows": 0,
+  "invalid_rows": 0,
+  "rows": 11789
+ },
+ "policy": {
+  "tried": 800,
+  "beat_the_rul_only_rule": 0,
+  "rul_only": {
+   "engines": 49,
+   "missed_warnings": 2,
+   "missed_rate": 0.0408,
+   "missed_rate_upper_95": 0.123,
+   "early_interventions": 1,
+   "useful_life_wasted_mean": 20.45,
+   "useful_life_wasted_median": 19.0,
+   "lead_min": 7.0,
+   "priority_changes_per_1000_cycles": 8.23,
+   "alerts_per_1000_cycles": 6.19
+  },
+  "rul_only_by_persistence": {
+   "1 of 1": {
+    "engines": 49,
+    "missed_warnings": 2,
+    "missed_rate": 0.0408,
+    "missed_rate_upper_95": 0.123,
+    "early_interventions": 1,
+    "useful_life_wasted_mean": 20.45,
+    "useful_life_wasted_median": 19.0,
+    "lead_min": 7.0,
+    "priority_changes_per_1000_cycles": 8.23,
+    "alerts_per_1000_cycles": 6.19
+   },
+   "2 of 2": {
+    "engines": 49,
+    "missed_warnings": 3,
+    "missed_rate": 0.0612,
+    "missed_rate_upper_95": 0.1507,
+    "early_interventions": 1,
+    "useful_life_wasted_mean": 18.69,
+    "useful_life_wasted_median": 17.0,
+    "lead_min": 4.0,
+    "priority_changes_per_1000_cycles": 5.94,
+    "alerts_per_1000_cycles": 5.0
+   },
+   "2 of 3": {
+    "engines": 49,
+    "missed_warnings": 3,
+    "missed_rate": 0.0612,
+    "missed_rate_upper_95": 0.1507,
+    "early_interventions": 1,
+    "useful_life_wasted_mean": 18.76,
+    "useful_life_wasted_median": 17.0,
+    "lead_min": 5.0,
+    "priority_changes_per_1000_cycles": 5.17,
+    "alerts_per_1000_cycles": 4.67
+   },
+   "3 of 3": {
+    "engines": 49,
+    "missed_warnings": 3,
+    "missed_rate": 0.0612,
+    "missed_rate_upper_95": 0.1507,
+    "early_interventions": 1,
+    "useful_life_wasted_mean": 17.1,
+    "useful_life_wasted_median": 16.0,
+    "lead_min": 1.0,
+    "priority_changes_per_1000_cycles": 5.09,
+    "alerts_per_1000_cycles": 4.58
+   },
+   "3 of 5": {
+    "engines": 49,
+    "missed_warnings": 3,
+    "missed_rate": 0.0612,
+    "missed_rate_upper_95": 0.1507,
+    "early_interventions": 1,
+    "useful_life_wasted_mean": 17.43,
+    "useful_life_wasted_median": 16.0,
+    "lead_min": 3.0,
+    "priority_changes_per_1000_cycles": 4.5,
+    "alerts_per_1000_cycles": 4.33
+   }
+  },
+  "outcome": "the RUL-only rule ships"
+ }
+}

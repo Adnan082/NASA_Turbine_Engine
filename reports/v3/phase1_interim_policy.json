@@ -1,0 +1,33 @@
+{
+  "purpose": "Implementation check only. v1 was trained on these engines, so results are optimistic.",
+  "script": "scripts/replay_interim_policy.py",
+  "engines": 567,
+  "windows": 98988,
+  "policy_version": "1.1.0",
+  "v1_rules": {
+    "engines_urgent_with_at_least_10_cycles_left": 237,
+    "engines_never_urgent_at_any_cycle": 188,
+    "priority_changes_per_1000_cycles": 177.2,
+    "rows_marked_none_with_20_or_fewer_cycles_left": 7453,
+    "rows_with_20_or_fewer_cycles_left": 11907
+  },
+  "interim_policy": {
+    "engines_urgent_with_at_least_10_cycles_left": 567,
+    "engines_never_urgent_at_any_cycle": 0,
+    "priority_changes_per_1000_cycles": 144.9,
+    "rows_marked_none_with_20_or_fewer_cycles_left": 0,
+    "rows_with_20_or_fewer_cycles_left": 11907
+  },
+  "missing_t50_five_cycles_before_failure": {
+    "engines": 567,
+    "shown_healthy_v1": 567,
+    "shown_healthy_interim": 0,
+    "shown_unknown_interim": 567
+  },
+  "environment": {
+    "python": "3.11.9",
+    "torch": "2.11.0+cpu",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

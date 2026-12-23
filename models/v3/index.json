@@ -1,0 +1,8 @@
+{
+ "active": "fleet-v3.1.0",
+ "previous": "fleet-v3.0.0",
+ "bundles": {
+  "fleet-v3.0.0": "1b63a3ccb95cedad92ffbae225f213022867642d9af053fec237fd386bb6ff07",
+  "fleet-v3.1.0": "78bcf783c5bd798dd64fcc686463a7ff2efa508cec1216fdb4f43e560aafee61"
+ }
+}

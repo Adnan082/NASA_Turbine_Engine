@@ -1,6 +1,11 @@
 # TurbineAgent — NASA C-MAPSS Fleet Health Monitor
 
-> **Serving boundary:** the default application uses the v1 agents and serves precomputed results through FastAPI. The v2 metrics below describe separate evaluation experiments; v2 is not yet promoted into the default serving path. This is a portfolio system, not evidence of production deployment.
+> **Corrections, 22 December 2026.** An external review found that some v3 claims went further than the
+> evidence. The v3 and v3.1 sections below are corrected: the holdout comparison now uses the same rule for
+> every model, every rate has a 95% interval, and the detector results are labelled noise-free. The earlier
+> wording is in the git history. Details: [docs/V3_SPEC_AMENDMENT_2.md](docs/V3_SPEC_AMENDMENT_2.md).
+
+> **Serving boundary:** the default application uses the v1 agents and serves precomputed results through FastAPI. The v2 metrics below describe separate evaluation experiments; v3 is a frozen, separately evaluated model. Neither v2 nor v3 is in the default serving path yet. This is a portfolio system, not evidence of production deployment.
 
 
 > A multi-agent AI system for predictive maintenance of aircraft turbofan engines.
@@ -30,6 +35,9 @@
 
 ## Overview
 
+> **Simulated data.** Every engine here comes from NASA's C-MAPSS simulator. This is a research and
+> demonstration project, not for operational or flight use.
+
 TurbineAgent monitors a fleet of **707 turbofan engines** in real time across the 4 NASA C-MAPSS sub-datasets (FD001–FD004, spanning 6 operating conditions and 2 fault modes between them). Four specialised AI agents run in a streaming asyncio pipeline — detecting anomalies, predicting failure timelines, explaining sensor degradation with SHAP, and generating natural language maintenance reports via Claude Haiku. Results are visualised on a live Streamlit dashboard and exposed via a FastAPI REST API.
 
 ### Key Results
@@ -41,11 +49,26 @@ TurbineAgent monitors a fleet of **707 turbofan engines** in real time across th
 | Conformal prediction interval | **± 33.3 cycles** (90% target, 92.9% observed — see [Known limitations](#known-limitations)) |
 | Near-failure capture rate | **39.6%** |
 | Engines flagged anomalous | **26.9%** (190 / 707) |
-| Fleet classified CRITICAL | **10 engines** |
+| Fleet classified CRITICAL / HIGH | **10 / 93 engines** (interim policy 1.1.0; v1's rules gave 10 / 19) |
 
-The numbers above are v1 (the deployed dashboard model). A corrected v2 calibration and retrain does
+The numbers above are v1 (the deployed dashboard model). v3 is more accurate and is frozen but not yet
+served: see [v3: frozen model and one-time holdout result](#v3-frozen-model-and-one-time-holdout-result). A corrected v2 calibration and retrain does
 better on point-prediction accuracy and interval width — see
 [v2: calibration on held-out training engines](#v2-calibration-on-held-out-training-engines).
+
+### Decision policy 1.1.0
+
+v1 called an engine healthy whenever the anomaly detector was quiet, however low its predicted RUL. The
+interim policy fixes that, using the same v1 predictions:
+
+- A predicted RUL of 20 cycles or less is always at least HIGH.
+- Missing or invalid input gives `UNKNOWN`, shown as "needs review" and never as healthy. The models are
+  skipped.
+- 56 of the 707 engines have a low RUL but no anomaly. They are flagged `MODELS_DISAGREE` for review.
+
+`scripts/replay_interim_policy.py` checks this on 567 training engines and writes
+`reports/v3/phase1_interim_policy.json`. v1 was trained on those engines, so the figures check the code,
+not real-world performance. The plan for v3 is in [docs/V3_SPEC.md](docs/V3_SPEC.md).
 
 ---
 
@@ -69,7 +92,7 @@ Raw Sensor Stream  (707 engines × 50 cycles × 16 sensors)
          ▼
       Agent 4
   Rule-based Decision Engine
-  5-tier priority triage
+  5 priorities + UNKNOWN
          │
          ▼
       Agent 5
@@ -119,7 +142,7 @@ of a cross-paper comparison, which is easy to get wrong by comparing mismatched 
 |---|---|---|---|
 | **Agent 1** | LSTM Autoencoder | Anomaly detection via reconstruction error | Per-condition adaptive thresholds |
 | **Agent 2** | CNN-BiLSTM | RUL prediction + SHAP sensor importance | MAE 12.2 · RMSE 17.6 cycles |
-| **Agent 4** | Rule-based engine | 5-tier maintenance priority triage | CRITICAL / HIGH / MEDIUM / LOW / NONE |
+| **Agent 4** | Rule-based engine | Maintenance priority, policy 1.1.0 | CRITICAL / HIGH / MEDIUM / LOW / NONE, or UNKNOWN for unusable input |
 | **Agent 5** | Claude Haiku | Natural language reports + interactive chat | Anthropic API |
 
 ---
@@ -150,8 +173,11 @@ NASA_TURBOJET/
 ├── agents/
 │   ├── agent1_anomaly.py        # LSTM Autoencoder — anomaly detection
 │   ├── agent2_rul.py            # CNN-BiLSTM — RUL prediction
-│   ├── agent4_decision.py       # Rule-based decision engine
+│   ├── agent4_decision.py       # Decision policy 1.1.0 (rules as data)
 │   ├── agent5_orchestrator.py   # Claude Haiku LLM orchestrator + chat
+│   ├── chat_sessions.py         # Per-visitor chat history, bounded
+│   ├── input_checks.py          # Rejects missing data and unknown regimes
+│   ├── results_store.py         # Where current results are read and written
 │   ├── compute_shap.py          # Post-processing: SHAP sensor importance
 │   └── mapie.py                 # Post-processing: conformal prediction intervals
 ├── pipeline/
@@ -162,7 +188,8 @@ NASA_TURBOJET/
 │   └── events.py                # Event dataclasses
 ├── dashboard/
 │   ├── app.py                   # Streamlit dashboard (5 pages)
-│   └── live_results.json        # Written by main.py, read by dashboard
+│   ├── results_v1_1.json        # Current results: written by main.py, read by the API and dashboard
+│   └── live_results.json        # Frozen v1 snapshot, never written or served
 ├── models/
 │   ├── agent1_autoencoder.pt    # Trained LSTM Autoencoder (220 KB)
 │   └── agent2_rul_predictor.pt  # Trained CNN-BiLSTM (2.4 MB)
@@ -172,12 +199,20 @@ NASA_TURBOJET/
 │   ├── agent_1_anomaly_detection.ipynb
 │   └── Agent_2_RUL_prediction.ipynb
 ├── tests/
-│   └── test_agents.py           # pytest unit tests (4 tests)
+│   ├── test_agents.py           # 4 of the 12 original tests
+│   ├── test_data.py             # the other 8: data checks and v1 metric regression
+│   ├── test_policy.py           # Decision table and safety properties
+│   ├── test_pipeline.py         # Input checks and AI outages
+│   ├── test_chat.py             # Chat sessions, engine matching, API
+│   ├── test_dashboard.py        # Every dashboard page, run headlessly
+│   ├── test_results.py          # Results file and rebuild script
+│   └── test_protected_files.py  # v1 and v2 files are unchanged
 ├── docs/
-│   ├── architecture.drawio
+│   ├── V3_SPEC.md               # v3 engineering specification
+│   ├── architecture.draw.io
 │   └── architecture.png
 ├── screenshots/
-├── DATA/                        # gitignored — NASA C-MAPSS files
+├── DATA/                        # pre_processed_data/ is committed; raw/, processed/ and model_ready/ are not
 ├── main.py                      # Entry point — runs full pipeline
 ├── api.py                       # FastAPI REST API
 ├── Dockerfile
@@ -197,8 +232,8 @@ NASA C-MAPSS (Commercial Modular Aero-Propulsion System Simulation) — run-to-f
 | FD001 | 100 | 100 | 1 | 1 |
 | FD002 | 260 | 259 | 6 | 1 |
 | FD003 | 100 | 100 | 1 | 2 |
-| FD004 | 248 | 248 | 6 | 2 |
-| **Total** | **708** | **707** | — | — |
+| FD004 | 249 | 248 | 6 | 2 |
+| **Total** | **709** | **707** | — | — |
 
 **Preprocessing:** Dropped 6 constant sensors · KMeans condition clustering · MinMaxScaler per condition · Rolling mean on `s3` · RUL capped at 125 · Sliding windows: 50 cycles stride 1
 
@@ -263,7 +298,11 @@ what else changed to make this reproducible and where the numbers above come fro
 ## Running
 
 ```bash
-# 1. Run full pipeline (agents + SHAP + MAPIE + MLflow)
+# 1. Rebuild the current results from the saved v1 predictions (no model run, no API call)
+python scripts/rebuild_results_v1_1.py
+
+#    Or run the full pipeline (agents + SHAP + MAPIE + MLflow). With an API key set, this makes a
+#    paid Claude call for each CRITICAL and HIGH engine, about 103 in all.
 python main.py
 
 # 2. Launch dashboard (new terminal)
@@ -287,8 +326,16 @@ mlflow ui
 |---|---|---|
 | GET | `/fleet` | All 707 engines + priority summary |
 | GET | `/engine/{id}` | Single engine full details |
-| GET | `/urgent` | CRITICAL + HIGH engines sorted by RUL |
+| GET | `/urgent` | Engines needing attention, most urgent first |
 | POST | `/chat` | Claude AI chat — ask about any engine |
+
+`/urgent` also lists engines marked `UNKNOWN`, directly below CRITICAL.
+
+`/chat` returns a `session_id`. Send it back to continue that conversation; the server issues the IDs, and
+sessions are limited in length and expire after 30 idle minutes. Name an engine with the `engine_id` field,
+"engine 593" or "#593". Browser access is limited to `TURBINE_CORS_ORIGINS` (default
+`http://localhost:8501`). There is no login or rate limit yet, so **do not expose the API or dashboard
+publicly**.
 
 Interactive docs: `http://localhost:8000/docs`
 
@@ -300,7 +347,7 @@ Interactive docs: `http://localhost:8000/docs`
 |---|---|
 | **Live Stream** | Real-time engine feed, KPI cards, live charts |
 | **Fleet Overview** | Priority distribution, engines requiring attention |
-| **Engine Detail** | RUL gauge, ±33 cycle confidence interval, SHAP top sensors, maintenance directive |
+| **Engine Detail** | RUL gauge, ±33 cycle confidence interval, maintenance directive, review reasons. SHAP values are in the API and the AI Chat context, but are not shown here yet |
 | **RUL Analysis** | RUL histogram, scatter, fleet time series with confidence band |
 | **AI Chat** | Claude Haiku — ask about any engine or fleet status |
 
@@ -349,12 +396,129 @@ committed scripts (`scripts/evaluate_rul.py`, `scripts/evaluate_v2.py`) — see 
   deployed agent is unchanged**; this is a documented alternative, not a swap.
 
 **Still open (v1 behaviour, unchanged in the current default agents):**
+- **The anomaly threshold is shared across sub-datasets**, so v1's detector mostly misses FD003 faults. The
+  interim policy stops this from hiding a low RUL, but the threshold itself is fixed only in v3.
+- **Missing readings are caught at the model's input, not earlier.** `scripts/prepare_data.py` smooths T30
+  over ten cycles, which would hide a single missing T30 reading before the check sees it.
+- **Frozen sensors are not detected.** A stuck T50 or Ps30 can still hide damage.
 - **No validation set or early stopping for v1.** The Optuna search (15 trials, 10% subsample) minimised
   *training* loss with no held-out validation data, so the reported hyperparameters were picked without
   any check against overfitting. v2's retrain adds a validation split and early stopping for the RUL
   model; the v1 checkpoint itself hasn't been retrained.
 
 ---
+
+## v3: frozen model and one-time holdout result
+
+v3 (`models/v3/fleet-v3.1.0`) uses three small transformers for remaining useful life (RUL), a distance
+detector for anomalies, and one priority rule, the RUL-only rule: a predicted RUL of 20 cycles or less is HIGH. **The dashboard
+and API do not use v3 yet.** They still serve v1 predictions with the interim policy.
+
+The models, thresholds and rule were frozen in `reports/v3/freeze.json` and pushed before the 81 holdout
+engines were scored, once, by `training/evaluate_holdout.py`. All figures are in `reports/v3/holdout.json`.
+
+**81 holdout engines, replayed from first cycle to failure.** Each model is compared under the same rule.
+Missed means no warning 10 or more cycles before failure. Brackets are engine-level bootstrap 95% intervals.
+
+| Model | RUL RMSE, all cycles | RUL-only rule: missed | RUL-only rule: useful life wasted (cycles) | v1's rules: missed |
+|---|---|---|---|---|
+| v3 | 11.32 (10.0–12.8) | 0 of 81 | 21.7 (20.7–22.8) | 10 of 81 |
+| v2 weights | 12.18 (10.9–13.7) | 0 of 81 | 20.1 (19.0–21.3) | 49 of 81 |
+| v1 recipe retrained on v3's training engines | 18.15 (16.5–19.9) | 0 of 81 | 22.7 (21.0–24.7) | 49 of 81 |
+
+**The rule, not the model, removed the missed warnings.** Under the RUL-only rule every model misses none,
+and v2 wastes 1.6 cycles less than v3 (0.8–2.5). Zero misses in 81 engines still allows a true miss rate up
+to 3.6% (one-sided 95%). v2's scaling and thresholds used some holdout engines, which may flatter it.
+
+v3 is more accurate than v2 when the two are paired on the same engines: its RMSE is 0.87 lower on the
+holdout (0.11 to 1.66) and 1.53 lower on the 707 test engines (0.78 to 2.33). Sweeping the trigger from 5 to
+40 cycles ([decision_curves.png](reports/v3/decision_curves.png)) and comparing at equal wasted life, v3 misses
+fewer engines: at 17 cycles wasted, 0 against 3.4 for v2, a difference whose interval (−7.0 to −0.03) only just
+excludes zero, and includes it at 16 cycles. This is read off spent engines and nothing was chosen from it, so
+it is a pointer, not a result (`reports/v3/posthoc_paired.json`).
+
+The RMSE above averages every cycle, and half of them have a label capped at 125, so it cannot be compared
+with published C-MAPSS results. On cycles with at most 125 true cycles left, v3's RMSE is 12.79 (v2 13.55,
+v1 recipe 18.85). The comparable figure is the last-cycle RMSE on the 707 test engines below.
+Figures: `reports/v3/posthoc_baselines.json`, `decision_curves.json` and `holdout_intervals.json`, written by
+`training/posthoc_baselines.py`, a logged post-freeze run that chose nothing.
+
+**707 test engines, last recorded cycle**
+
+| | v1 | v2 | v3 |
+|---|---|---|---|
+| RMSE | 17.58 | 14.08 | **12.55** (11.6–13.5) |
+| MAE | 12.20 | 9.88 | **8.61** |
+
+These are the last recorded cycle of each test engine, label capped at 125, as in the C-MAPSS literature.
+v3's interval is an engine bootstrap; v1 and v2 are their published figures. v1's low-RUL fault was found on
+these test engines, so they are not independent evidence that v3 fixes it. The holdout is.
+
+**What did not work or is still weak**
+
+- There is no evidence that the anomaly detector helps. The 800 richer policies tried on validation engines
+  could hardly have shown it: the RUL-only rule missed only 1 of those 49 engines, leaving almost nothing to
+  improve. The simple rule ships, so the anomaly detector does not affect priority.
+- The 90% prediction intervals cover 91.5% (89.1–93.6) of holdout cycles overall, but only 78.2% (72.4–83.7)
+  when 60 to 100 cycles remain, where the model also over-predicts remaining life. On the test engines the
+  figures are 89.0% and 72.3%, and FD003 reaches only 84.0%.
+- On validation engines the anomaly detector flags 37% of cycles with 100 or more cycles left, so a flag alone
+  does not mean failure is near.
+- All engines are simulated by C-MAPSS. Nothing here shows how v3 would perform on real engines.
+
+## v3.1: in-flight sensor-fault detector (N-CMAPSS DS02)
+
+C-MAPSS has one reading per flight. NASA's N-CMAPSS DS02 has one per second, from nine simulated engines
+flown through recorded flight conditions. The detector estimates each of the 14 measured sensors from the
+flight conditions and the other sensors, using three small networks trained on engines 2, 5, 16 and 18.
+Rules catch missing readings and readings frozen for 30 seconds. A finding names the sensor, the fault
+type and the second it was detected, or says "cannot tell". **It is not connected to the dashboard yet.**
+
+The DS02 file came from a public copy on Kaggle, because NASA's download link refuses requests. Its SHA-256
+matches independent copies on Figshare and Hugging Face. NASA's copy could not be checked. The data is not
+in this repository; set `NCMAPSS_FILE` to it.
+
+**Engine wear never changes during a flight.** In all 298 flights of the training engines, every wear
+parameter stayed exactly constant within the flight (`reports/v3/flight_wear_check.json`). This is how
+N-CMAPSS was built, not a finding about engines: wear is updated between flights. In DS02 only HPT efficiency
+and LPT efficiency and flow change, so the detector has seen one kind of wear. The sensor estimator was
+trained on every flight of its four engines, worn ones included, so it may partly treat wear as normal.
+
+**Results with synthetic faults, noise-free data, 3 test engines** (one fault per flight, random sensor,
+type, size and start). The test engines were scored once, after a freeze (`reports/v3/flight_test.json`).
+Brackets are exact 95% intervals (`reports/v3/flight_intervals.json`); they treat flights as independent,
+but all come from 3 engines, so the real uncertainty is larger.
+
+| | Validation engines 10 and 20 | Test engines 11, 14 and 15 |
+|---|---|---|
+| Faults found | 89% of 296 | 82% of 404 (78–86%) |
+| Correct sensor named | 87% | 81% (77–85%) |
+| Named sensors that were wrong | 0 of 258 | 0 of 327 (at most 1.1%) |
+| Detected faults answered "cannot tell" | 5 of 263 | 6 of 333 |
+| Clean flights with a false alarm | 3 of 148 (2.0%) | 12 of 202, 5.9% (3.1–10.1%) |
+| Clean flights where a sensor was wrongly blamed | 0 | 1 (T50, called a spike) |
+
+The validation thresholds were set on the same two engines they were scored on, so only the test column counts.
+At 5.9% per flight, an engine would have about a 70% chance (47–88%) of a false alarm in 20 flights, which is
+too many to use.
+
+On the test engines it found 90% of the largest faults (0.1 of the sensor's spread over whole flights, about
+5 degrees on T50) but only 53% of the smallest (0.01). Noise faults were found least often, 53%. Drift took a
+median of about 5 minutes to detect. Measured as a share of the reading, the faults were 0.02% to 2.5%
+(`reports/v3/fault_sizes.json`); published studies isolate biases of 1.6% to 6.7%. Against the 65 dB noise of
+N-CMAPSS DS04 they would be 0.4 to 43 noise sigma, but DS02 has no noise.
+
+**What did not work or is still weak**
+
+- 7 of the 12 test false alarms came in the first minute of the recording. This is a start-up bug, not a
+  flight phase: N-CMAPSS starts above 10,000 ft, and the detector decides before its 60-second window has
+  filled. Each flight reports only its first finding, so 17 injected faults on the test engines were preceded
+  by an earlier alarm and counted as missed. Fixing this needs a new, separately tested version.
+- DS02, the file the detector was built and tested on, has no detectable measurement noise. Of the nine readable
+  N-CMAPSS files only DS04 carries the documented 65 dB noise (`reports/v3/noise_audit.json`, from
+  `training/check_noise.py`). Real sensors are noisier still, so real detection would be worse.
+- The faults are synthetic and follow simple shapes. Real faults may look different.
+- No in-flight remaining-life model was built. The specification lists it as the first thing to cut.
 
 ## v2: calibration on held-out training engines
 

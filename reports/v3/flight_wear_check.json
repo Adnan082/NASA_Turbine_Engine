@@ -1,0 +1,72 @@
+{
+ "engines": [
+  2,
+  5,
+  16,
+  18
+ ],
+ "flights": 298,
+ "wear": {
+  "fan_eff_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0
+  },
+  "fan_flow_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0
+  },
+  "LPC_eff_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0
+  },
+  "LPC_flow_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0
+  },
+  "HPC_eff_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0
+  },
+  "HPC_flow_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0
+  },
+  "HPT_eff_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.018466417228252287
+  },
+  "HPT_flow_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0
+  },
+  "LPT_eff_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0177661288921336
+  },
+  "LPT_flow_mod": {
+   "largest_change_within_a_flight": 0.0,
+   "range_over_all_flights": 0.0176717804979014
+  }
+ },
+ "longest_run_of_one_value_seconds": {
+  "alt": 14,
+  "Mach": 12,
+  "TRA": 1747,
+  "T2": 7,
+  "T24": 5,
+  "T30": 4,
+  "T48": 4,
+  "T50": 4,
+  "P15": 5,
+  "P2": 7,
+  "P21": 5,
+  "P24": 5,
+  "Ps30": 4,
+  "P40": 4,
+  "P50": 4,
+  "Nf": 5,
+  "Nc": 5,
+  "Wf": 4
+ },
+ "conclusion": "Wear is constant within every flight. The in-flight view must not claim to show wear developing during a flight."
+}

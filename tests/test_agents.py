@@ -44,10 +44,10 @@ def test_rul_prediction_range():
 
 def test_mapie_intervals_valid():
     """MAPIE lower bound must be <= predicted RUL <= upper bound."""
-    RESULTS_FILE = Path(__file__).parent.parent / "dashboard" / "live_results.json"
+    from results_store import RESULTS_FILE
 
     if not RESULTS_FILE.exists():
-        pytest.skip("live_results.json not found — run main.py first")
+        pytest.skip("no current results — run main.py first")
 
     with open(RESULTS_FILE) as f:
         data = json.load(f)

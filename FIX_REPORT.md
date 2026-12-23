@@ -1,5 +1,12 @@
 # Fix report — reproducibility, honesty and testing pass
 
+> **Correction, 21 December 2026.** The report below is unchanged. Three points in it are wrong or out of date:
+>
+> - **Mondrian interval.** The "~±36.2 avg" in the conformal calibration table is the mean *full width*, not
+>   a half-width. The average half-width is about ±18, to compare with ±33.3 (v1) and ±27.8 (v2).
+> - **Merge status.** The branch has since been merged into `main`.
+> - **Test count.** The branch ended with 12 tests. The README of the time still said 4.
+
 Branch: `fix/reproducible-v2`. Not merged — for review.
 
 Environment this was done in: Windows, Python 3.14.3, CPU only

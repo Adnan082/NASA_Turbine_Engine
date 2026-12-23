@@ -30,3 +30,10 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# v3 training checkpoints and working files
+training/runs/
+
+# MLflow tracking store (local only; holds machine paths)
+mlflow.db
+mlruns/

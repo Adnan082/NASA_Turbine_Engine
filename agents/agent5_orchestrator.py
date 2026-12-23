@@ -1,6 +1,6 @@
 import os
+import re
 import sys
-import numpy as np
 from pathlib import Path
 from dotenv import load_dotenv
 import anthropic
@@ -9,16 +9,39 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 
 sys.path.append(str(Path(__file__).parent))
 
-from agent1_anomaly import AnomalyAgent
-from agent2_rul import RULAgent
-from agent4_decision import DecisionAgent
+from agent4_decision import count_priorities, format_rul, urgent_records
+from chat_sessions import ChatSession
+
+AI_UNAVAILABLE_MESSAGE = "AI unavailable. Priorities are unaffected."
+AI_TIMEOUT_SECONDS = 15.0
+
+# "engine 593", "engine #593", "engine number 593", "#593", and lists after the
+# plural, "engines 5 and 10". "engine 10 cycles from failure" is a duration.
+_NUMBER = r"\d+(?!\d|\.\d)(?!\s*-?\s*(?:cycles?|flights?|hours?|days?|weeks?|percent|%))"
+_ENGINE_LIST = re.compile(
+    rf"\bengines\s+#?{_NUMBER}(?:(?:\s*(?:,|&|\band\b|\bor\b)\s*)+#?{_NUMBER})*", re.I)
+_ENGINE = re.compile(rf"(?:\bengine\s*(?:id|number|no\.?)?\s*#?\s*|(?<!\w)#)({_NUMBER})", re.I)
+
+
+def named_engines(message):
+    """Engine IDs the message names explicitly, in order. Other numbers are ignored."""
+    found = [int(n) for group in _ENGINE_LIST.findall(message) for n in re.findall(r"\d+", group)]
+    found += [int(n) for n in _ENGINE.findall(message)]
+    return list(dict.fromkeys(found))
+
+
+def record_id(record):
+    raw = record.get("engine_id", record.get("engine_index"))
+    return None if raw is None else int(raw)
 
 
 class OrchestratorAgent:
+    """Explains decisions. Holds no conversation: each caller passes its own session."""
+
     def __init__(self):
-        self.client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+        self.client = anthropic.Anthropic(
+            api_key=os.getenv("ANTHROPIC_API_KEY"), timeout=AI_TIMEOUT_SECONDS, max_retries=1)
         self.model  = "claude-haiku-4-5-20251001"  # fast + cheap for inference
-        self.conversation_history = []
 
         self.system_prompt = """You are TurbineAgent, an expert AI assistant for aircraft turbofan engine health monitoring.
 You analyze sensor data from NASA C-MAPSS turbofan engines and provide maintenance recommendations.
@@ -53,23 +76,40 @@ Sensor names and their physical meaning:
 Key facts:
 - RUL is measured in flight cycles (1 cycle = 1 takeoff + cruise + landing)
 - Severity levels: NORMAL, SUSPICIOUS, CRITICAL
-- Priority levels: NONE, LOW, MEDIUM, HIGH, CRITICAL
+- Priority levels: NONE, LOW, MEDIUM, HIGH, CRITICAL, and UNKNOWN when the input was unusable
+- UNKNOWN means the engine needs review. Never describe it as healthy
+- MODELS_DISAGREE means RUL is low although no anomaly was detected
+- Priorities are set by fixed rules. Never tell anyone to treat one as lower
+- All data is simulated. It is not for operational or flight use
 - RUL cap is 125 cycles
 
 Always be concise, professional, and focus on actionable insights."""
 
-    def generate_fleet_report(self, decisions):
-        priority_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "NONE": 0}
-        for d in decisions:
-            priority_counts[d["priority"]] += 1
+    def _ask(self, messages, max_tokens):
+        response = self.client.messages.create(
+            model=self.model,
+            max_tokens=max_tokens,
+            system=self.system_prompt,
+            messages=messages
+        )
+        return response.content[0].text
 
-        urgent = [d for d in decisions if d["priority"] in ["CRITICAL", "HIGH"]]
-        urgent = sorted(urgent, key=lambda x: x["predicted_RUL"])[:5]
+    def generate_engine_report(self, decision):
+        """Write one engine's report. Uses no history, so engines cannot mix."""
+        reasons = ", ".join(decision.get("reasons", [])) or "none"
+        prompt = (f"Engine {record_id(decision)}: RUL={format_rul(decision['predicted_RUL'])}, "
+                  f"Severity={decision['severity']}, Decision={decision['decision']}, "
+                  f"Priority={decision['priority']}, Action={decision['action']}, "
+                  f"Review reasons={reasons}. Give a 2 sentence maintenance recommendation.")
+        return self._ask([{"role": "user", "content": prompt}], max_tokens=300)
+
+    def generate_fleet_report(self, decisions):
+        priority_counts = count_priorities(decisions)
 
         urgent_str = "\n".join([
-            f"  - Engine {d['engine_index']}: RUL={d['predicted_RUL']:.1f} cycles, "
+            f"  - Engine {record_id(d)}: RUL={format_rul(d['predicted_RUL'])}, "
             f"Severity={d['severity']}, Decision={d['decision']}"
-            for d in urgent
+            for d in urgent_records(decisions)[:5]
         ])
 
         prompt = f"""Generate a concise fleet health report based on the following data:
@@ -77,6 +117,7 @@ Always be concise, professional, and focus on actionable insights."""
 Fleet Summary:
 - Total engines monitored: {len(decisions)}
 - CRITICAL priority: {priority_counts['CRITICAL']} engines
+- UNKNOWN, needs review: {priority_counts['UNKNOWN']} engines
 - HIGH priority:     {priority_counts['HIGH']} engines
 - MEDIUM priority:   {priority_counts['MEDIUM']} engines
 - LOW priority:      {priority_counts['LOW']} engines
@@ -90,68 +131,60 @@ Write a professional 3-paragraph report covering:
 2. Engines requiring immediate attention
 3. Recommended actions for maintenance team"""
 
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=500,
-            system=self.system_prompt,
-            messages=[{"role": "user", "content": prompt}]
-        )
+        return self._ask([{"role": "user", "content": prompt}], max_tokens=500)
 
-        return response.content[0].text
+    def chat(self, user_message, decisions, session, engine_id=None):
+        """Answer in the caller's own session. Raises if the AI provider fails."""
+        engine_ids = named_engines(user_message)
+        if engine_id is not None and engine_id not in engine_ids:
+            engine_ids.insert(0, engine_id)
 
-    def chat(self, user_message, decisions):
-        import re
+        if len(engine_ids) > 1:
+            names = ", ".join(str(e) for e in engine_ids)
+            return (f"You named more than one engine ({names}). Which one do you mean? "
+                    f'Please ask again naming one, for example "engine {engine_ids[0]}".')
 
-        # fleet summary
+        matched = None
+        if engine_ids:
+            matched = next((d for d in decisions if record_id(d) == engine_ids[0]), None)
+            if matched is None:
+                return f"Engine {engine_ids[0]} is not in the current results."
+
+        question = f"{self._context(decisions, matched)}\n\nUser question: {user_message}"
+        with session.lock:
+            reply = self._ask(session.history() + [{"role": "user", "content": question}], max_tokens=300)
+            session.add_exchange(question, reply)
+        return reply
+
+    def _context(self, decisions, matched):
+        counts = count_priorities(decisions)
         context = f"""Current fleet data ({len(decisions)} engines monitored):
-- CRITICAL: {sum(1 for d in decisions if d.get('priority') == 'CRITICAL')}
-- HIGH:     {sum(1 for d in decisions if d.get('priority') == 'HIGH')}
-- MEDIUM:   {sum(1 for d in decisions if d.get('priority') == 'MEDIUM')}
-- LOW:      {sum(1 for d in decisions if d.get('priority') == 'LOW')}
-- HEALTHY:  {sum(1 for d in decisions if d.get('priority') == 'NONE')}"""
+- CRITICAL: {counts['CRITICAL']}
+- UNKNOWN (needs review): {counts['UNKNOWN']}
+- HIGH:     {counts['HIGH']}
+- MEDIUM:   {counts['MEDIUM']}
+- LOW:      {counts['LOW']}
+- HEALTHY:  {counts['NONE']}"""
 
-        # always include top 5 urgent engines
-        urgent = sorted(
-            [d for d in decisions if d.get('priority') in ['CRITICAL', 'HIGH']],
-            key=lambda x: x.get('predicted_RUL', 999)
-        )[:5]
+        urgent = urgent_records(decisions)[:5]
         if urgent:
             context += "\n\nTop urgent engines:\n"
             for d in urgent:
-                eid = d.get('engine_id', d.get('engine_index', '?'))
-                context += (f"  Engine {eid}: RUL={d.get('predicted_RUL','N/A')} cycles, "
-                            f"Severity={d.get('severity','N/A')}, Priority={d.get('priority','N/A')}, "
-                            f"Action={d.get('action','N/A')}\n")
-
-        # exact engine lookup — search all engines, not just urgent
-        matched = None
-        for d in decisions:
-            raw = d.get("engine_id", d.get("engine_index", ""))
-            eid_str = str(int(float(raw))) if raw != "" else ""
-            if eid_str and re.search(rf"\b{re.escape(eid_str)}\b", user_message):
-                matched = d
-                break
-
-        # fallback: also search by float string e.g. "5.0"
-        if matched is None:
-            for d in decisions:
-                raw = d.get("engine_id", d.get("engine_index", ""))
-                eid_float = str(float(raw)) if raw != "" else ""
-                if eid_float and re.search(rf"\b{re.escape(eid_float)}\b", user_message):
-                    matched = d
-                    break
+                context += (f"  Engine {record_id(d)}: RUL={format_rul(d.get('predicted_RUL'))}, "
+                            f"Severity={d.get('severity', 'N/A')}, Priority={d['priority']}, "
+                            f"Action={d.get('action', 'N/A')}\n")
 
         if matched:
-            eid = matched.get("engine_id", matched.get("engine_index", "unknown"))
             context += f"""
-Engine {eid} full details:
-- Predicted RUL: {matched.get('predicted_RUL', 'N/A')} cycles
+Engine {record_id(matched)} full details:
+- Predicted RUL: {format_rul(matched.get('predicted_RUL'))}
 - Anomaly severity: {matched.get('severity', 'N/A')}
 - Decision: {matched.get('decision', 'N/A')}
 - Priority: {matched.get('priority', 'N/A')}
-- Action: {matched.get('action', 'N/A')}"""
+- Action: {matched.get('action', 'N/A')}
+- Data quality: {matched.get('data_quality', 'N/A')}
+- Review reasons: {', '.join(matched.get('reasons') or []) or 'none'}"""
 
-            # include SHAP sensor data if available
             top_sensors = matched.get("top_sensors")
             if top_sensors:
                 context += "\n- Top contributing sensors (SHAP):\n"
@@ -165,27 +198,16 @@ Engine {eid} full details:
                 for name, score in ranked:
                     context += f"    {name}: {score}\n"
 
-        context += f"\n\nUser question: {user_message}"
-
-        self.conversation_history.append({"role": "user", "content": context})
-
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=300,
-            system=self.system_prompt,
-            messages=self.conversation_history
-        )
-
-        reply = response.content[0].text
-        self.conversation_history.append({"role": "assistant", "content": reply})
-
-        return reply
-
-    def reset_conversation(self):
-        self.conversation_history = []
+        return context
 
 
 if __name__ == "__main__":
+    import numpy as np
+
+    from agent1_anomaly import AnomalyAgent
+    from agent2_rul import RULAgent
+    from agent4_decision import DecisionAgent
+
     MODEL_DIR       = Path(__file__).parent.parent / "models"
     MODEL_READY_DIR = Path(__file__).parent.parent / "DATA" / "model_ready"
 
@@ -204,6 +226,7 @@ if __name__ == "__main__":
 
     # initialize orchestrator
     agent5 = OrchestratorAgent()
+    session = ChatSession()
 
     # generate fleet report
     print("\n" + "="*60)
@@ -225,11 +248,11 @@ if __name__ == "__main__":
             print("Goodbye!")
             break
         elif user_input.lower() == "reset":
-            agent5.reset_conversation()
+            session.clear()
             print("Conversation reset.\n")
             continue
         elif not user_input:
             continue
 
-        response = agent5.chat(user_input, decisions)
+        response = agent5.chat(user_input, decisions, session)
         print(f"\nTurbineAgent: {response}\n")
