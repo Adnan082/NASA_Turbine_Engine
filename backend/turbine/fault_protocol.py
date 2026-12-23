@@ -16,10 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .flight_data import CONDITIONS, SENSORS
-
-AUDIT = Path(__file__).resolve().parents[2] / "reports" / "v3" / "noise_audit.json"
-DEVELOPMENT_FILES = ("N-CMAPSS_DS01-005", "N-CMAPSS_DS02-006", "N-CMAPSS_DS03-012", "N-CMAPSS_DS05", "N-CMAPSS_DS06")
+from .ncmapss import AUDIT, CONDITIONS, DEVELOPMENT_FILES, SENSORS
 
 C = len(CONDITIONS)
 SENSOR_CLASS = {**{s: "temperature" for s in ("T24", "T30", "T48", "T50")},
